@@ -11,7 +11,7 @@ const modulos = {
 };
 globalThis.__wix = modulos;
 let fonte = le('wix/retiro.js').replace(/import \{ (\w+) \} from '([^']+)';/g, "const { $1 } = globalThis.__wix['$2'];").replace(/import (\w+) from '([^']+)';/g, "const $1 = globalThis.__wix['$2'].default;");
-const HTML = '<!DOCTYPE html><meta charset=utf-8><meta name=viewport id=wixMobileViewport content="width=320, user-scalable=yes"><base href="/"><style>html{font-size:10px}*{color:red}div{background:transparent;font-size:40px;border:9px solid red}header{position:fixed;z-index:99999;background:#ccc;width:100%}</style><header>Menu do site</header><div style="height:3000px;transform:translateZ(0)"><retiro-2027></retiro-2027></div><script type=module src=/r.js></script>';
+const HTML = '<!DOCTYPE html><meta charset=utf-8><meta name=viewport id=wixMobileViewport content="width=320, user-scalable=yes"><base href="/"><style>html{font-size:10px}*{color:red;--display:inline-block;--sans:0;--bg:0,0,0;--fg:0,0,0;--red:0}div{background:transparent;font-size:40px;border:9px solid red}header{position:fixed;z-index:99999;background:#ccc;width:100%}</style><header>Menu do site</header><div style="height:3000px;transform:translateZ(0)"><retiro-2027></retiro-2027></div><script type=module src=/r.js></script>';
 (async () => {
   const B = await import('data:text/javascript;base64,' + Buffer.from(fonte).toString('base64'));
   assert.equal(B.dia(new Date('2027-02-06T00:00:00Z')), '2027-02-06'); assert.equal(B.dia(''), '');
@@ -38,6 +38,7 @@ const HTML = '<!DOCTYPE html><meta charset=utf-8><meta name=viewport id=wixMobil
   await Promise.all([[1280, 900], [390, 844]].map(async ([w, h]) => {
     const [p, f] = await abrir(w, h);
     await f.locator('.hl').waitFor(); await p.waitForFunction(w => innerWidth === w, w); await largura(p);
+    assert.match(await f.locator('#lotes .h2').evaluate(e => getComputedStyle(e).fontFamily), /^"?Anton/); // o Wix usa --display na página
     assert.equal(await f.locator('.tk.sold').count(), 2); assert.equal(await f.locator('.tk.open .tk-inst').textContent(), '12x R$77');
     assert.equal(await f.getByText('Os lotes 1 e 2 já esgotaram.').count(), 1); assert.equal(await f.locator('.slide').count(), 20);
     assert.equal(await f.locator('#count').textContent(), '1 de 20'); await f.locator('#cnext').click(); await f.getByText('2 de 20').waitFor();
