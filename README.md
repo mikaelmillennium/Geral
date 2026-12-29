@@ -2,8 +2,8 @@
 
 Aplicativo de leitura da Igreja de Nova Vida da Tijuca. Segue o plano "Avanço 2027" (365 dias, ordem cronológica), com NAA e NVT.
 
-- `site/`: o aplicativo pronto para publicar. São arquivos simples, sem instalação.
-- `wix/`: os dois arquivos que vão no site do Wix e buscam o texto no API.Bible.
+- `site/`: o aplicativo. São arquivos simples, sem instalação.
+- `wix/`: os arquivos que vão no site do Wix. Dois buscam o texto no API.Bible e `public/avanco-app.js` é o app inteiro, para a página `/avanco-app`.
 - `ferramentas/`: o que gera os dados (plano, mapas, imagens e explicações).
 - `testes/`: verificação automática.
 
@@ -17,15 +17,25 @@ Aplicativo de leitura da Igreja de Nova Vida da Tijuca. Segue o plano "Avanço 2
 
 O plano gratuito permite 5.000 consultas por mês. Com a coleção `BibliaCache`, cada capítulo é buscado de novo só depois de 25 dias, então as duas versões juntas somam no máximo 2.378 consultas a cada 25 dias. Sem ela, cada leitura gasta uma consulta.
 
-Se o API.Bible não responder, o app avisa e mostra a Bíblia Livre.
+## Criar a página novavida.org.br/avanco-app
+
+Usa o plano Premium que o site já tem, sem site novo nem subdomínio.
+
+1. Rode `python3 ferramentas/empacotar.py` sempre que mudar algo em `site/`. As imagens só entram depois de enviadas ao Wix e listadas em `wix/imagens-wix.json` (nome do arquivo e endereço).
+2. No editor, com o modo de desenvolvedor ligado, crie `public/custom-elements/avanco-app.js` com o conteúdo de `wix/public/avanco-app.js`.
+3. Crie uma página com o endereço `avanco-app`. Em Adicionar > Incorporar código > Elemento personalizado, escolha esse arquivo e a tag `avanco-app`.
+4. Publique. O app cobre a tela inteira só nessa página.
+
+Se o API.Bible não responder, o app avisa. A versão de `site/` mostra a Bíblia Livre nesse caso; a da página do Wix pede para tentar de novo.
 
 ## Testar
 
     node --test testes/biblia.test.mjs
     node testes/telas.cjs fluxo
     node testes/telas.cjs dias
+    node testes/wix.cjs
 
-O segundo e o terceiro precisam do Playwright.
+Todos menos o primeiro precisam do Playwright.
 
 ## Créditos
 

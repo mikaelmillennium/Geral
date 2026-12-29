@@ -1,4 +1,4 @@
-// node testes/telas.cjs fluxo|dias [pasta das fotos]
+// node testes/telas.cjs fluxo|dias|dias1|dias2|dias3 [pasta das fotos]  (dias1 a dias3: um terço do ano cada, para rodar juntos)
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const R=path.join(__dirname,'../site'),PARTE=process.argv[2],F=process.argv[3];
 const T={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',webp:'image/webp',png:'image/png',woff2:'font/woff2',webmanifest:'application/manifest+json'};
@@ -18,7 +18,8 @@ const s=http.createServer((q,r)=>{const f=path.join(R,decodeURIComponent(q.url.s
   const semRolagem=async(p,n)=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'rolagem lateral: '+n);
   const H1=p=>p.textContent('#tela h1');
   let p;const dias=JSON.parse(fs.readFileSync(R+'/plano.json')).dias;
-  if(PARTE!=='dias'){
+  const TERCO=/^dias([123])$/.exec(PARTE||'')?.[1];
+  if(!/^dias/.test(PARTE||'')){
   p=await abrir({data:'2027-03-04T12:00:00-03:00'});await tirar(p,'abertura');
   assert.equal(await p.textContent('#comecar'),'Começar');await p.clock.runFor(9000);assert(await p.isVisible('#intro'));
   await entra(p);assert(await p.isHidden('#intro'));await tirar(p,'hoje');await tirar(p,'hoje-inteira',1);await semRolagem(p,'hoje');
@@ -40,8 +41,8 @@ const s=http.createServer((q,r)=>{const f=path.join(R,decodeURIComponent(q.url.s
   }
   if(PARTE!=='fluxo'){
   p=await abrir({data:'2027-12-31T12:00:00-03:00',w:320,h:640});await tirar(p,'abertura-pequena');await entra(p);
-  for(const[d]of dias){await p.evaluate(d=>{location.hash='dia/'+d},d);await p.waitForFunction(d=>location.hash==='#dia/'+d&&document.querySelector('#tela a.botao')?.getAttribute('href')===`#ler/${d}/0`,d);await semRolagem(p,d)}
+  for(const[d]of TERCO?dias.filter((_,i)=>i%3===TERCO-1):dias){await p.evaluate(d=>{location.hash='dia/'+d},d);await p.waitForFunction(d=>location.hash==='#dia/'+d&&document.querySelector('#tela a.botao')?.getAttribute('href')===`#ler/${d}/0`,d);await semRolagem(p,d)}
   }
-  if(F&&PARTE!=='dias')for(const[w,h,n]of[[1280,800,'desktop'],[844,390,'deitado']]){p=await abrir({data:'2027-03-04T12:00:00-03:00',w,h});await tirar(p,'abertura-'+n);await entra(p);await tirar(p,'hoje-'+n)}
+  if(F&&!/^dias/.test(PARTE||''))for(const[w,h,n]of[[1280,800,'desktop'],[844,390,'deitado']]){p=await abrir({data:'2027-03-04T12:00:00-03:00',w,h});await tirar(p,'abertura-'+n);await entra(p);await tirar(p,'hoje-'+n)}
   assert.deepEqual(erros,[]);console.log('ok',PARTE||'tudo');await b.close();s.close();
 })().catch(e=>{console.error(e);process.exit(1)});

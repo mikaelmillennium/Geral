@@ -4,6 +4,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const SEM=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 const tela=$('#tela'),CHAVE='avanco2027';
+const arq=n=>CONFIG.arquivos?.[n]||n;
 let P,IMG,LUG,MAPA,NOME={},CAPS={},mesVisto=null,vez=0;
 
 /* ---------- dados do leitor, só neste aparelho ---------- */
@@ -75,7 +76,7 @@ function mapa(ks){
 }
 
 /* ---------- figuras ---------- */
-const figura=f=>`<figure class="fig"><button data-zoom="${esc(f.f)}" aria-label="Ampliar imagem: ${esc(f.t)}"><img src="img/dia/${esc(f.f)}" width="${f.w}" height="${f.h}" loading="lazy" alt="${esc(f.t)}"></button><figcaption><h3>${esc(f.t)}</h3><p>${esc(f.x)} <a class="vers" href="#biblia/${f.b}/${f.c}/${f.v}">${esc(NOME[f.b])} ${f.c}.${f.v}</a></p></figcaption></figure>`;
+const figura=f=>`<figure class="fig"><button data-zoom="${esc(f.f)}" aria-label="Ampliar imagem: ${esc(f.t)}"><img src="${esc(arq('img/dia/'+f.f))}" width="${f.w}" height="${f.h}" loading="lazy" alt="${esc(f.t)}"></button><figcaption><h3>${esc(f.t)}</h3><p>${esc(f.x)} <a class="vers" href="#biblia/${f.b}/${f.c}/${f.v}">${esc(NOME[f.b])} ${f.c}.${f.v}</a></p></figcaption></figure>`;
 const figurasDe=(b,c)=>IMG.filter(f=>f.b===b&&f.c===c);
 function figurasDoDia(d){
   const l=capitulos(d).flatMap(([b,c])=>figurasDe(b,c)),m={};
@@ -83,7 +84,7 @@ function figurasDoDia(d){
 }
 
 /* ---------- telas ---------- */
-const topo=(dentro,i=-1)=>`<header class="topo"><svg class="disco" viewBox="-200 -200 400 400" aria-hidden="true">${aneis}${disco(feitos(),i)}</svg><div class="largo"><img class="marca" src="img/avanco.webp" width="560" height="121" alt="Avanço">${dentro}</div></header>`;
+const topo=(dentro,i=-1)=>`<header class="topo"><svg class="disco" viewBox="-200 -200 400 400" aria-hidden="true">${aneis}${disco(feitos(),i)}</svg><div class="largo"><img class="marca" src="${arq('img/avanco.webp')}" width="560" height="121" alt="Avanço">${dentro}</div></header>`;
 
 function telaDia(s,ehHoje){
   const i=indice(s),d=P.dias[i],lido=!!E.lidos[s],n=feitos().size,titulo=leitura(d);
@@ -145,7 +146,7 @@ function telaLivros(b){
 }
 function telaSobre(){
   const u={};for(const f of IMG)u[f.f]=f;
-  tela.innerHTML=`<div class="largo"><header class="titulo"><a class="vers" href="#plano">Voltar ao plano</a><h1>Créditos</h1></header><section class="secao"><p>Textos NAA e NVT fornecidos por <a class="vers" href="https://api.bible" rel="noopener">API.Bible</a>. Quando não há conexão com eles, o app usa a Bíblia Livre, de Diego Santos, Mario Sérgio e Marco Teles, 2018, licença <a class="vers" href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 BR</a>.</p><p>Mapas: lugares por <a class="vers" href="https://www.openbible.info/geo/">OpenBible.info</a> (CC BY 4.0), contornos por Natural Earth.</p></section><section class="secao"><h2>Imagens</h2>${Object.values(u).map(f=>`<p class="credito"><a class="vers" href="${esc(f.p)}" rel="noopener">${esc(f.t)}</a>: ${esc(f.a||'autor não informado')}, ${esc(f.l)}. Reduzida.</p>`).join('')}</section></div>`;
+  tela.innerHTML=`<div class="largo"><header class="titulo"><a class="vers" href="#plano">Voltar ao plano</a><h1>Créditos</h1></header><section class="secao"><p>Textos NAA e NVT fornecidos por <a class="vers" href="https://api.bible" rel="noopener">API.Bible</a>.${CONFIG.semReserva?'':' Quando não há conexão com eles, o app usa a Bíblia Livre, de Diego Santos, Mario Sérgio e Marco Teles, 2018, licença <a class="vers" href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 BR</a>.'}</p><p>Mapas: lugares por <a class="vers" href="https://www.openbible.info/geo/">OpenBible.info</a> (CC BY 4.0), contornos por Natural Earth.</p></section><section class="secao"><h2>Imagens</h2>${Object.values(u).map(f=>`<p class="credito"><a class="vers" href="${esc(f.p)}" rel="noopener">${esc(f.t)}</a>: ${esc(f.a||'autor não informado')}, ${esc(f.l)}. Reduzida.</p>`).join('')}</section></div>`;
 }
 
 /* ---------- texto ---------- */
@@ -162,6 +163,7 @@ async function buscarCapitulo(b,c,v){
   }finally{clearTimeout(t)}
 }
 async function reserva(b,c){
+  if(CONFIG.semReserva)throw new Error('sem reserva');
   const r=await fetch(`biblia/${b}.json`);if(!r.ok)throw new Error(r.status);
   const x=(await r.json())[c-1];
   return{copyright:'Bíblia Livre, 2018, CC BY 3.0 BR',blocos:[...(x.t?[['d',[['t',x.t]]]]:[]),...x.v.map(([n,t])=>['p',[['v',n],...t.split('*').map((p,i)=>[i%2?'add':'t',p])]])]};
@@ -232,7 +234,7 @@ function rota(){
 tela.addEventListener('click',e=>{
   const b=e.target.closest('[data-zoom]');if(!b)return;
   const f=IMG.find(x=>x.f===b.dataset.zoom),z=$('#zoom');
-  z.innerHTML=`<div class="rolar"><div class="q-img"><img src="img/dia/${esc(f.f)}" alt="${esc(f.t)}"></div><div class="pe"><span>${esc(f.t)}<br><small>${esc(f.a||'')} ${esc(f.l)}</small></span><button class="botao">Fechar</button></div></div>`;
+  z.innerHTML=`<div class="rolar"><div class="q-img"><img src="${esc(arq('img/dia/'+f.f))}" alt="${esc(f.t)}"></div><div class="pe"><span>${esc(f.t)}<br><small>${esc(f.a||'')} ${esc(f.l)}</small></span><button class="botao">Fechar</button></div></div>`;
   $('button',z).onclick=()=>z.close();z.showModal();
 });
 
@@ -244,7 +246,7 @@ function entrar(){
 }
 (async()=>{
   $('#alvo').innerHTML=aneis+disco(new Set(),-1);
-  const j=n=>fetch(n+'.json').then(r=>{if(!r.ok)throw new Error(n);return r.json()});
+  const j=async n=>CONFIG.dados?.[n]||fetch(n+'.json').then(r=>{if(!r.ok)throw new Error(n);return r.json()});
   const pronto=Promise.all(['plano','imagens','lugares','mapa'].map(j)).then(r=>{
     [P,IMG,LUG,MAPA]=r;for(const[c,n,q]of P.livros){NOME[c]=n;CAPS[c]=q}
     addEventListener('hashchange',()=>{rota();tela.focus({preventScroll:true})});rota();
@@ -254,5 +256,5 @@ function entrar(){
   $('#comecar').onclick=()=>pronto.then(entrar,()=>{});
   if(E.abriu){$('#comecar').textContent='Continuar';const t=setTimeout(()=>pronto.then(entrar,()=>{}),3200);$('#intro').addEventListener('click',()=>clearTimeout(t),{once:true})}
   let dia=hoje();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&hoje()!==dia){dia=hoje();if(P&&/^(#hoje)?$/.test(location.hash))rota()}});
-  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(!CONFIG.dados&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
