@@ -59,7 +59,9 @@ const HTML = '<!DOCTYPE html><meta charset=utf-8><meta name=viewport id=wixMobil
     await f.locator('#f-nome').fill('José <b>Teste</b>'); await f.locator('#f-igreja').fill('INV Tijuca'); await f.locator('#f-valor').fill('1.250,00'); await f.locator('#f-data').fill('2026-12-29');
     await f.locator('#f-arq').setInputFiles({ name: 'falso.pdf', mimeType: 'application/pdf', buffer: Buffer.from('nada') }); await f.locator('#rsend').click();
     await f.getByText('Não deu para ler este arquivo').waitFor(); assert.equal(recebidos.length + p.drive.length, 0);
-    await f.locator('#f-arq').setInputFiles({ name: 'pix.pdf', mimeType: 'application/pdf', buffer: Buffer.concat([Buffer.from('%PDF-1.4'), Buffer.alloc(5.5e6)]) }); await f.locator('#rsend').click();
+    await f.locator('#f-arq').setInputFiles({ name: 'grande.pdf', mimeType: 'application/pdf', buffer: Buffer.concat([Buffer.from('%PDF-1.4'), Buffer.alloc(3.8e6)]) });
+    await f.locator('.err[data-for="f-arq"]', { hasText: 'até 3,5 MB' }).waitFor({ timeout: 5000 });
+    await f.locator('#f-arq').setInputFiles({ name: 'pix.pdf', mimeType: 'application/pdf', buffer: Buffer.concat([Buffer.from('%PDF-1.4'), Buffer.alloc(3.6e6)]) }); await f.locator('#rsend').click();
     await f.locator('#rok').waitFor(); assert.equal(await f.locator('#ok-nome').textContent(), 'José <b>Teste</b>'); assert.match(await f.locator('#ok-valor').textContent(), /1\.250,00/);
     assert.equal(p.drive.length, 1); assert.deepEqual(Object.keys(p.drive[0]), ['nome', 'igreja', 'valor', 'data_pagamento', 'arquivo_nome', 'arquivo_tipo', 'arquivo_base64']);
     assert.equal(recebidos[0][0], 'RetiroComprovantes'); assert.equal(recebidos[0][1].dataPagamento, '2026-12-29'); assert.equal(enviados[0][3].metadataOptions.isPrivate, true);

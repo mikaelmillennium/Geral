@@ -5,7 +5,7 @@ import wixData from 'wix-data';
 import { mediaManager } from 'wix-media-backend';
 
 const TUDO = { suppressAuth: true, suppressHooks: true };
-const LIMITE = 6 * 1024 * 1024;
+const LIMITE = 3.5 * 1024 * 1024; // o Wix recusa pedido acima de uns 5 MB, e o arquivo cresce um terço no caminho
 
 function responder(status, body, segundos) {
   return response({

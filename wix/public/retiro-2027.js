@@ -10,7 +10,7 @@ const DRIVE = 'https://script.google.com/macros/s/AKfycbwNe_MtFdgqGptmcDrBa7qXT1
 const MIDIA = 'https://static.wixstatic.com/media/e80db9_';
 const COROA = MIDIA + '334f5b6e86144920988fc5ef070029a5~mv2.webp';
 const BANDEIRAS = [['Mastercard', '2e192c14a5df4467a4f3b9fb163b5afa'], ['Visa', '116abe5cbe554d189ede52ccc7f46c4f'], ['Elo', '6126fdaa0bfe490aa709c1f79468ee0c']];
-const LIMITE = 6 * 1024 * 1024;
+const LIMITE = 3.5 * 1024 * 1024; // o Wix recusa pedido acima de uns 5 MB, e o arquivo cresce um terço no caminho
 const TRACO = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const RECIBO = `<svg viewBox="0 0 24 24" ${TRACO}><path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>`;
 const SIMBOLOS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="sp" viewBox="0 0 24 24"><path d="M12 0c.8 6.6 4.9 10.8 12 12-7.1 1.2-11.2 5.4-12 12-.8-6.6-4.9-10.8-12-12C7.1 10.8 11.2 6.6 12 0z"/></symbol><symbol id="snow" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>';
@@ -218,7 +218,7 @@ function ligar(raiz, dados, sinal) {
     if (!file) return limpar();
     if (!/^image\//.test(file.type) && file.type !== 'application/pdf') { limpar(); return erro('f-arq', 'Envie uma imagem ou um PDF.'); }
     escolhido = await encolher(file); $('drop').classList.add('has'); $('dtxt').textContent = escolhido.name;
-    if (escolhido.size > LIMITE) erro('f-arq', 'Arquivo grande demais. Envie um arquivo de até 6 MB.');
+    if (escolhido.size > LIMITE) erro('f-arq', 'Arquivo grande demais. Envie um arquivo de até 3,5 MB.');
   });
   ouvir($('rnew'), 'click', () => { f.reset(); limpar(); $('rok').hidden = true; f.classList.remove('done'); msg.textContent = ''; $('f-nome').focus(); });
   ouvir(f, 'submit', async ev => {
@@ -227,7 +227,7 @@ function ligar(raiz, dados, sinal) {
     const certo = [
       erro('f-valor', num > 0 ? '' : 'Informe o valor pago, por exemplo 250,00.'), erro('f-data', v('f-data') ? '' : 'Informe a data do pagamento.'),
       erro('f-nome', v('f-nome') ? '' : 'Preencha este campo.'), erro('f-igreja', v('f-igreja') ? '' : 'Preencha este campo.'),
-      erro('f-arq', !escolhido ? 'Anexe o comprovante.' : escolhido.size > LIMITE ? 'Arquivo grande demais. Envie um arquivo de até 6 MB.' : '')
+      erro('f-arq', !escolhido ? 'Anexe o comprovante.' : escolhido.size > LIMITE ? 'Arquivo grande demais. Envie um arquivo de até 3,5 MB.' : '')
     ].every(Boolean);
     if (!certo) { msg.className = 'rf-msg bad'; msg.textContent = 'Confira os campos acima.'; return; }
     $('rsend').disabled = true; msg.className = 'rf-msg'; msg.textContent = 'Enviando...';
