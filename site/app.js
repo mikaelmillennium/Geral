@@ -10,13 +10,14 @@ const arq=n=>CONFIG.arquivos?.[n]||n;
 let P,IMG,LUG,MAPA,NOME={},CAPS={},mesVisto=null,vez=0;
 
 /* ---------- dados do leitor, só neste aparelho ---------- */
-const VAZIO={lidos:{},notas:{},versao:'NVT',letra:18,abriu:false};
+const VAZIO={lidos:{},notas:{},versao:'NAA',letra:18,abriu:false};
 let E={...VAZIO};
 function limpar(o){
   const r={...VAZIO,lidos:{},notas:{}},dia=/^2027-\d\d-\d\d$/;
   for(const k of Object.keys(o?.lidos||{}))if(dia.test(k)&&o.lidos[k])r.lidos[k]=1;
   for(const k of Object.keys(o?.notas||{}))if(dia.test(k)&&typeof o.notas[k]==='string')r.notas[k]=o.notas[k];
-  if(o?.versao==='NAA')r.versao='NAA';
+  // A NAA é a principal; a NVT só fica guardada se a pessoa tocou nela.
+  if(o?.versao==='NVT'&&o.escolheu===true){r.versao='NVT';r.escolheu=true}
   if(o?.letra>=15&&o.letra<=30)r.letra=+o.letra;
   r.abriu=!!o?.abriu;return r;
 }
@@ -224,10 +225,10 @@ function fums(t){if(!t)return;new Image().src=`https://fums.api.bible/f3?t=${enc
 
 async function telaTexto(b,c,o){
   const minha=++vez,titulo=`${NOME[b]}${CAPS[b]===1?'':' '+c}`;
-  tela.innerHTML=`<div class="barra"><div class="largo"><a class="volta voltar" href="${o.volta}">${seta}Voltar</a><button data-v="NVT" aria-pressed="${E.versao==='NVT'}">NVT</button><button data-v="NAA" aria-pressed="${E.versao==='NAA'}">NAA</button><button data-l="-2" aria-label="Diminuir letra">A−</button><button data-l="2" aria-label="Aumentar letra">A+</button></div></div>
+  tela.innerHTML=`<div class="barra"><div class="largo"><a class="volta voltar" href="${o.volta}">${seta}Voltar</a><button data-v="NAA" aria-pressed="${E.versao==='NAA'}">NAA</button><button data-v="NVT" aria-pressed="${E.versao==='NVT'}">NVT</button><button data-l="-2" aria-label="Diminuir letra">A−</button><button data-l="2" aria-label="Aumentar letra">A+</button></div></div>
   <article class="largo texto" style="--letra:${E.letra}px"><h1>${esc(titulo)}</h1><div id="corpo" aria-live="polite"><p>Abrindo…</p></div></article>
   <div class="largo"><div id="figs"></div><div class="passos">${o.antes?`<a class="botao linha" href="${o.antes}">Anterior</a>`:''}${o.fim?`<button class="botao" id="fim">Concluir leitura</button>`:o.depois?`<a class="botao" href="${o.depois}">${esc(o.rotulo||'Próximo')}</a>`:''}</div><p class="credito" id="direitos" style="padding-bottom:40px"></p></div>`;
-  $$('[data-v]').forEach(x=>x.onclick=()=>{if(E.versao===x.dataset.v)return;E.versao=x.dataset.v;salvar();telaTexto(b,c,{...o,verso:0}).then(()=>$(`[data-v="${E.versao}"]`)?.focus({preventScroll:true}))});
+  $$('[data-v]').forEach(x=>x.onclick=()=>{if(E.versao===x.dataset.v)return;E.versao=x.dataset.v;E.escolheu=true;salvar();telaTexto(b,c,{...o,verso:0}).then(()=>$(`[data-v="${E.versao}"]`)?.focus({preventScroll:true}))});
   $$('[data-l]').forEach(x=>x.onclick=()=>{E.letra=Math.min(30,Math.max(16,E.letra+ +x.dataset.l));salvar();$('.texto').style.setProperty('--letra',E.letra+'px')});
   if(o.fim)$('#fim').onclick=()=>{E.lidos[o.fim]=1;salvar();location.hash=o.fim===hoje()?'#hoje':`#dia/${o.fim}`};
   let j,outra=false;

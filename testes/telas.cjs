@@ -24,8 +24,8 @@ const s=http.createServer((q,r)=>{const f=path.join(R,decodeURIComponent(q.url.s
   assert.equal(await p.textContent('#comecar'),'Começar');await p.clock.runFor(9000);assert(await p.isVisible('#intro'));
   await entra(p);assert(await p.isHidden('#intro'));await tirar(p,'hoje');await tirar(p,'hoje-inteira',1);await semRolagem(p,'hoje');
   const t0=await H1(p);await p.click('text=Ler agora');await p.waitForSelector('#corpo sup');await tirar(p,'leitura');
-  assert.match(await p.textContent('#corpo'),/NVT/);assert.match(await p.textContent('#direitos'),/Direitos de teste NVT.*API\.Bible/);assert.equal(await p.locator('#corpo b').count(),0);assert.equal(p.fums.length,1);
-  await p.click('[data-v=NAA]');await p.waitForFunction(()=>/simulado NAA/.test(document.querySelector('#corpo').textContent));assert.equal(p.fums.length,2);
+  assert.match(await p.textContent('#corpo'),/NAA/);assert.match(await p.textContent('#direitos'),/Direitos de teste NAA.*API\.Bible/);assert.equal(await p.locator('#corpo b').count(),0);assert.equal(p.fums.length,1);
+  await p.click('[data-v=NVT]');await p.waitForFunction(()=>/simulado NVT/.test(document.querySelector('#corpo').textContent));assert.equal(p.fums.length,2);
   while(!(await p.locator('#fim').count())){const h=await H1(p);await p.locator('.passos a').last().click();await p.waitForFunction(h=>document.querySelector('#tela h1').textContent!==h&&document.querySelector('#corpo sup'),h)}
   await p.click('#fim');await p.waitForSelector('#conta');assert.equal(await H1(p),t0);assert.match(await p.textContent('#conta'),/^1 de/);
   await p.fill('#nota','Nota <img src=x onerror=alert(1)>');await p.reload();await p.waitForSelector('#nota',{state:'attached'});assert.equal(await p.textContent('#comecar'),'Continuar');await p.clock.runFor(4500);assert(await p.isHidden('#intro'));
@@ -35,9 +35,10 @@ const s=http.createServer((q,r)=>{const f=path.join(R,decodeURIComponent(q.url.s
   await p.setInputFiles('#arquivo',{name:'x.json',mimeType:'application/json',buffer:Buffer.from('{"lidos":{"2027-01-09":1,"<b>":1},"notas":{}}')});await p.waitForFunction(()=>/Pronto/.test(document.querySelector('#msg').textContent));assert.match(await p.textContent('#total'),/^3 de/);
   await p.setInputFiles('#arquivo',{name:'x.json',mimeType:'application/json',buffer:Buffer.from('lixo')});await p.waitForFunction(()=>/não é uma cópia/.test(document.querySelector('#msg').textContent));
   await p.click('#abas >> text=Bíblia');await tirar(p,'biblia');await p.click('text=Judas');await p.waitForSelector('#corpo sup');assert.equal(await H1(p),'Judas');
-  p=await abrir({data:'2027-03-04T12:00:00-03:00',api:false,rota:'#biblia/PSA/23',estado:{abriu:true}});await entra(p);await p.waitForSelector('#corpo sup');assert.match(await p.textContent('#corpo'),/NVT não abriu agora.*Bíblia Livre/);assert.equal(p.fums.length,0);await tirar(p,'reserva');
-  p=await abrir({data:'2027-04-10T12:00:00-03:00'});await entra(p);await p.waitForSelector('#versiculo footer');assert.equal(await p.textContent('#versiculo p'),'Linha de poesia simulada');assert.equal(await p.textContent('#versiculo footer'),'Salmos 1.3 (NVT)');assert(await p.evaluate(()=>document.querySelector('.ora-ico path').getBBox().width>15));
+  p=await abrir({data:'2027-03-04T12:00:00-03:00',api:false,rota:'#biblia/PSA/23',estado:{abriu:true}});await entra(p);await p.waitForSelector('#corpo sup');assert.match(await p.textContent('#corpo'),/NAA não abriu agora.*Bíblia Livre/);assert.equal(p.fums.length,0);await tirar(p,'reserva');
+  p=await abrir({data:'2027-04-10T12:00:00-03:00'});await entra(p);await p.waitForSelector('#versiculo footer');assert.equal(await p.textContent('#versiculo p'),'Linha de poesia simulada');assert.equal(await p.textContent('#versiculo footer'),'Salmos 1.3 (NAA)');assert(await p.evaluate(()=>document.querySelector('.ora-ico path').getBBox().width>15));
   await p.click('#versiculo footer a');await p.waitForSelector('.alvo-v');assert(await p.isVisible('.volta .ico'));
+  for(const[estado,certa]of[[{abriu:true,versao:'NVT'},'NAA'],[{abriu:true,versao:'NVT',escolheu:true},'NVT']]){p=await abrir({data:'2027-04-10T12:00:00-03:00',estado});await entra(p);await p.waitForSelector('#versiculo footer');assert.equal(await p.textContent('#versiculo footer'),`Salmos 1.3 (${certa})`)}
   p=await abrir({data:'2026-12-29T12:00:00-03:00'});await entra(p);assert.match(await p.textContent('.data'),/Faltam 3 dias/);await tirar(p,'antes');
   p=await abrir({data:'2028-01-02T12:00:00-03:00'});await entra(p);assert.match(await H1(p),/Siga/);
   }
