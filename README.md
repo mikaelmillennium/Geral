@@ -28,12 +28,39 @@ Usa o plano Premium que o site já tem, sem site novo nem subdomínio.
 
 Se o API.Bible não responder, o app avisa. A versão de `site/` mostra a Bíblia Livre nesse caso; a da página do Wix pede para tentar de novo.
 
+## Página do retiro (novavida.org.br/retiro2027)
+
+Substitui o site que ficava na Netlify. O desenho fica em `retiro/`; textos, preços e fotos ficam no CMS do Wix.
+
+### Atualizar o conteúdo
+
+No painel do Wix, abra **CMS**. A mudança aparece na página em cerca de 1 minuto, sem publicar o site.
+
+| Coleção | O que muda |
+|---|---|
+| Retiro 1 - Textos, datas e Pix | textos, datas, capa, chave Pix, link da inscrição, abrir ou fechar inscrições |
+| Retiro 2 - Lotes e preços | ligue **Esgotado?** quando um lote acabar; o próximo da ordem vira o lote aberto |
+| Retiro 3 - Fotos do sítio | fotos, legendas e ordem |
+| Retiro 4 - Incluso na inscrição | itens e ícones |
+| Retiro 5 - Comprovantes recebidos | cópia do que chega; o Google Drive continua recebendo como antes |
+
+### Instalar (uma vez)
+
+1. No editor do Wix, com o modo de desenvolvedor ligado, crie `Backend/retiro.js` com o conteúdo de `wix/retiro.js`.
+2. No fim do `Backend/http-functions.js` que já existe, acrescente o bloco "Página do retiro" do fim de `wix/http-functions.js`. Não apague o resto.
+3. Crie `public/custom-elements/retiro-2027.js` com o conteúdo de `wix/public/retiro-2027.js`.
+4. Crie uma página com o endereço `retiro2027`. Em Adicionar > Incorporar código > Elemento personalizado, escolha esse arquivo e a tag `retiro-2027`.
+5. Publique. Só então troque os redirecionamentos de `/retiro2027` e `/retiro`, que apontam para a Netlify e têm prioridade sobre a página.
+
+Para mudar o desenho, edite `retiro/`, rode `python3 ferramentas/empacotar-retiro.py` e cole de novo o arquivo do passo 3.
+
 ## Testar
 
     node --test testes/biblia.test.mjs
     node testes/telas.cjs fluxo
     node testes/telas.cjs dias
     node testes/wix.cjs
+    node testes/retiro.cjs
 
 Todos menos o primeiro precisam do Playwright.
 

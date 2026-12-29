@@ -64,3 +64,8 @@ export async function get_biblia(request) {
     return responder(502, { erro: 'O texto não está disponível agora.' });
   }
 }
+
+// Página do retiro (Backend > retiro.js).
+import { lerRetiro, guardarComprovante } from 'backend/retiro.js';
+export function get_retiro() { return lerRetiro(); }
+export function post_comprovante(request) { return guardarComprovante(request); }
