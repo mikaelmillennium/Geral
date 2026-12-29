@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Avanço 2027 · Leitura Bíblica</title>
+<meta name="description" content="A Bíblia inteira em um ano, com a Igreja de Nova Vida da Tijuca.">
+<meta name="theme-color" content="#0E1E2C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icone-192.png">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="preload" href="fontes/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<section id="intro" aria-label="Abertura">
+  <div class="faixas" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="alvo">
+    <svg viewBox="-200 -200 400 400" aria-hidden="true" id="alvo"></svg>
+    <h1><img src="img/avanco-2027.webp" width="1400" height="555" alt="Avanço, 2027, ano do avanço"></h1>
+  </div>
+  <p class="lema">A Bíblia inteira em um ano</p>
+  <button class="botao" id="comecar">Começar</button>
+  <img class="igreja" src="img/nova-vida-tijuca.webp" width="640" height="154" alt="Igreja de Nova Vida da Tijuca">
+</section>
+<div id="app" hidden>
+  <main id="tela" tabindex="-1"></main>
+  <nav id="abas" aria-label="Principal">
+    <a href="#hoje">Hoje</a><a href="#plano">Plano</a><a href="#biblia">Bíblia</a>
+  </nav>
+</div>
+<dialog id="zoom" aria-label="Imagem ampliada"></dialog>
+<noscript>Este aplicativo precisa de JavaScript ligado.</noscript>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
