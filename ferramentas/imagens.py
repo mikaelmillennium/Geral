@@ -21,6 +21,13 @@ for l in open(R/'ferramentas/oqueeisso.txt'):
         im=im.convert('RGB');im.thumbnail((900,900));im.save(D/n,quality=74,method=6);usados.add(n)
     w,h=Image.open(D/n).size
     out.append(dict(b=b,c=int(c),v=int(v),f=n,w=w,h=h,t=t,x=x,a=re.sub(r'\s+',' ',i['a']).strip(),l=i['l'],p='https://commons.wikimedia.org/wiki/File:'+urllib.parse.quote(i['f'].replace(' ','_'))))
+# Curiosidades sem foto propria: usam uma imagem ja existente ou so texto.
+for l in open(R/'ferramentas/curiosidades.txt'):
+    if l[0]=='#' or '|' not in l: continue
+    ref,_,n,t,x=l.rstrip('\n').split('|');b,c,v=re.match(r'(\S+) (\d+):(\d+)',ref).groups();e=dict(b=b,c=int(c),v=int(v),t=t,x=x)
+    if n!='-':
+        i=next(i for i in out if i['f']==n+'.webp');e|={k:i[k] for k in('f','w','h','a','l','p')}
+    out.append(e)
 for f in D.glob('*.webp'):
     if f.name not in usados: f.unlink()
 json.dump(out,open(R/'site/imagens.json','w'),ensure_ascii=False,separators=(',',':'))

@@ -78,11 +78,11 @@ function mapa(ks){
 }
 
 /* ---------- figuras ---------- */
-const figura=f=>`<figure class="fig"><button data-zoom="${esc(f.f)}" aria-label="Ampliar imagem: ${esc(f.t)}"><img src="${esc(arq('img/dia/'+f.f))}" width="${f.w}" height="${f.h}" loading="lazy" alt="${esc(f.t)}"></button><figcaption><h3>${esc(f.t)}</h3><p>${esc(f.x)} <a class="vers" href="#biblia/${f.b}/${f.c}/${f.v}">${esc(NOME[f.b])} ${f.c}.${f.v}</a></p></figcaption></figure>`;
+const figura=f=>`<figure class="fig${f.f?'':' so'}">${f.f?`<button data-zoom="${esc(f.f)}" aria-label="Ampliar imagem: ${esc(f.t)}"><img src="${esc(arq('img/dia/'+f.f))}" width="${f.w}" height="${f.h}" loading="lazy" alt="${esc(f.t)}"></button>`:''}<figcaption><h3>${esc(f.t)}</h3><p>${esc(f.x)} <a class="vers" href="#biblia/${f.b}/${f.c}/${f.v}">${esc(NOME[f.b])} ${f.c}.${f.v}</a></p></figcaption></figure>`;
 const figurasDe=(b,c)=>IMG.filter(f=>f.b===b&&f.c===c);
 function figurasDoDia(d){
   const l=capitulos(d).flatMap(([b,c])=>figurasDe(b,c)),m={};
-  return l.filter(f=>m[f.f]?false:m[f.f]=1);
+  return l.filter(f=>m[f.f||f.t]?false:m[f.f||f.t]=1);
 }
 
 /* ---------- telas ---------- */
@@ -98,7 +98,7 @@ function telaDia(s,ehHoje){
     <p class="conta" id="conta">${n} de 365 dias lidos</p>`,i)+
   `<div class="largo">
     ${atras.length&&n?`<section class="secao"><div class="aviso"><p>${atras.length===1?'Ficou 1 dia':`Ficaram ${atras.length} dias`} para trás. Leia hoje normalmente e recupere quando puder.</p><a href="#dia/${atras[0][0]}">Abrir ${esc(leitura(atras[0]))}</a></div></section>`:''}
-    ${figs.length?`<section class="secao"><h2>Para entender a leitura</h2>${figs.map(figura).join('')}</section>`:''}
+    ${figs.length?`<section class="secao"><h2>${figs.length>1?'Curiosidades':'Curiosidade'} do dia</h2>${figs.map(figura).join('')}</section>`:''}
     ${m?`<section class="secao"><h2>Onde aconteceu</h2>${m}</section>`:''}
     <section class="secao"><div class="ora"><h2>Ore em ${MES[+s.slice(5,7)-1]}</h2><p>${esc(P.oracao[+s.slice(5,7)-1])}</p></div></section>
     <section class="secao"><h2><label for="nota">O que Deus falou com você?</label></h2><textarea id="nota" placeholder="Escreva aqui. Fica só neste aparelho.">${esc(E.notas[s]||'')}</textarea><p class="salvo" id="salvo" role="status"></p></section>
@@ -147,7 +147,7 @@ function telaLivros(b){
   tela.innerHTML=`<div class="largo"><header class="titulo"><h1>Bíblia</h1></header><section class="secao"><h2>Antigo Testamento</h2>${l(P.livros.slice(0,39))}</section><section class="secao"><h2>Novo Testamento</h2>${l(P.livros.slice(39))}</section></div>`;
 }
 function telaSobre(){
-  const u={};for(const f of IMG)u[f.f]=f;
+  const u={};for(const f of IMG)if(f.f&&!u[f.f])u[f.f]=f;
   tela.innerHTML=`<div class="largo"><header class="titulo"><a class="vers" href="#plano">Voltar ao plano</a><h1>Créditos</h1></header><section class="secao"><p>Textos NAA e NVT fornecidos por <a class="vers" href="https://api.bible" rel="noopener">API.Bible</a>.${CONFIG.semReserva?'':' Quando não há conexão com eles, o app usa a Bíblia Livre, de Diego Santos, Mario Sérgio e Marco Teles, 2018, licença <a class="vers" href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 BR</a>.'}</p><p>Mapas: lugares por <a class="vers" href="https://www.openbible.info/geo/">OpenBible.info</a> (CC BY 4.0), contornos por Natural Earth.</p></section><section class="secao"><h2>Imagens</h2>${Object.values(u).map(f=>`<p class="credito"><a class="vers" href="${esc(f.p)}" rel="noopener">${esc(f.t)}</a>: ${esc(f.a||'autor não informado')}, ${esc(f.l)}. Reduzida.</p>`).join('')}</section></div>`;
 }
 

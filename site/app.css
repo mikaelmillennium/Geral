@@ -65,6 +65,7 @@ h2{font-size:1.25rem;font-weight:700}
 .fig img{width:100%;max-height:440px;object-fit:contain}
 .fig h3{font-size:1.125rem;font-weight:700;margin:14px 0 4px}
 .fig p{max-width:60ch}
+.fig.so{border-left:6px solid var(--terra);padding:4px 0 4px 18px}.fig.so h3{margin-top:0}
 .fig small,.credito{display:block;color:var(--suave);font-size:.8125rem;line-height:1.45;margin-top:8px}
 .vers{font-weight:600;color:var(--tijolo);text-decoration:none}
 .vers:hover{text-decoration:underline}

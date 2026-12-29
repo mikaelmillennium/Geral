@@ -15,7 +15,7 @@ if mapa.exists():
     arquivos |= {f'img/dia/{k}': v for k, v in json.loads(mapa.read_text()).items()}
 dados = {n: json.loads(le(n + '.json')) for n in ('plano', 'imagens', 'lugares', 'mapa')}
 # So entram imagens que ja estao no Wix: nunca aparece figura quebrada.
-dados['imagens'] = [f for f in dados['imagens'] if f"img/dia/{f['f']}" in arquivos]
+dados['imagens'] = [f for f in dados['imagens'] if 'f' not in f or f"img/dia/{f['f']}" in arquivos]
 config = {'biblia': '/_functions/biblia', 'semReserva': True, 'dados': dados, 'arquivos': arquivos}
 css = re.sub(r'url\((fontes/[^)]+)\)', lambda m: f'url({uri(m[1])})', le('app.css'))
 # @font-face so vale no documento; o resto do estilo fica isolado no elemento.
@@ -94,4 +94,4 @@ class AvancoApp extends HTMLElement {{
 if (!customElements.get('avanco-app')) customElements.define('avanco-app', AvancoApp);
 """
 (R / 'wix/public/avanco-app.js').write_text(js, encoding='utf-8')
-print(len(js.encode()) // 1024, 'KB;', len(dados['imagens']), 'imagens')
+print(len(js.encode()) // 1024, 'KB;', len(dados['imagens']), 'curiosidades;', len(arquivos) - 1, 'imagens')
