@@ -1,5 +1,7 @@
 'use strict';
-const $=(s,p=document)=>p.querySelector(s),$$=(s,p=document)=>[...p.querySelectorAll(s)];
+// No Wix o app vive dentro de um elemento: CONFIG.raiz é onde procurar e CONFIG.rolo é quem rola.
+const RAIZ=CONFIG.raiz||document,ROLO=CONFIG.rolo||document.documentElement,OUVE={signal:CONFIG.sinal};
+const $=(s,p=RAIZ)=>p.querySelector(s),$$=(s,p=RAIZ)=>[...p.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const SEM=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
@@ -101,7 +103,7 @@ function telaDia(s,ehHoje){
     <section class="secao"><div class="ora"><h2>Ore em ${MES[+s.slice(5,7)-1]}</h2><p>${esc(P.oracao[+s.slice(5,7)-1])}</p></div></section>
     <section class="secao"><h2><label for="nota">O que Deus falou com você?</label></h2><textarea id="nota" placeholder="Escreva aqui. Fica só neste aparelho.">${esc(E.notas[s]||'')}</textarea><p class="salvo" id="salvo" role="status"></p></section>
   </div>`;
-  $('#lido').onclick=()=>{if(E.lidos[s])delete E.lidos[s];else E.lidos[s]=1;salvar();const y=scrollY;telaDia(s,ehHoje);scrollTo(0,y);$('#lido').focus({preventScroll:true})};
+  $('#lido').onclick=()=>{if(E.lidos[s])delete E.lidos[s];else E.lidos[s]=1;salvar();const y=ROLO.scrollTop;telaDia(s,ehHoje);ROLO.scrollTo(0,y);$('#lido').focus({preventScroll:true})};
   let t;$('#nota').oninput=e=>{const v=e.target.value;if(v.trim())E.notas[s]=v;else delete E.notas[s];const ok=salvar();clearTimeout(t);t=setTimeout(()=>{const p=$('#salvo');if(p)p.textContent=ok?'Salvo':'Não foi possível salvar neste aparelho.'},400)};
 }
 function telaHoje(){
@@ -200,16 +202,15 @@ async function telaTexto(b,c,o){
   if(!outra)fums(j.token);
   const fs=figurasDe(b,c);
   if(fs.length)$('#figs').innerHTML=`<section class="secao"><h2>Neste capítulo</h2>${fs.map(figura).join('')}</section>`;
-  if(o.verso){const s=document.getElementById('v'+o.verso);if(s){s.classList.add('alvo-v');s.scrollIntoView({block:'center'})}}
+  if(o.verso){const s=RAIZ.getElementById('v'+o.verso);if(s){s.classList.add('alvo-v');s.scrollIntoView({block:'center'})}}
 }
 
 /* ---------- navegação ---------- */
 function rota(){
   vez++;
   const[r='hoje',a,b,c]=location.hash.slice(1).split('/');let aba='hoje';
-  document.body.className='';
   if($('#zoom').open)$('#zoom').close();
-  scrollTo(0,0);
+  ROLO.scrollTo(0,0);
   if(r==='dia'&&indice(a)>=0)telaDia(a,a===hoje());
   else if(r==='plano'||r==='sobre'){aba='plano';r==='sobre'?telaSobre():telaPlano()}
   else if(r==='biblia'){
@@ -249,12 +250,12 @@ function entrar(){
   const j=async n=>CONFIG.dados?.[n]||fetch(n+'.json').then(r=>{if(!r.ok)throw new Error(n);return r.json()});
   const pronto=Promise.all(['plano','imagens','lugares','mapa'].map(j)).then(r=>{
     [P,IMG,LUG,MAPA]=r;for(const[c,n,q]of P.livros){NOME[c]=n;CAPS[c]=q}
-    addEventListener('hashchange',()=>{rota();tela.focus({preventScroll:true})});rota();
+    addEventListener('hashchange',()=>{rota();tela.focus({preventScroll:true})},OUVE);rota();
     $('#alvo').innerHTML=aneis+disco(feitos(),indice(hoje()));
   });
   pronto.catch(()=>{$('.lema').textContent='Não foi possível abrir. Verifique sua internet.';$('#comecar').textContent='Tentar de novo';$('#comecar').onclick=()=>location.reload()});
   $('#comecar').onclick=()=>pronto.then(entrar,()=>{});
   if(E.abriu){$('#comecar').textContent='Continuar';const t=setTimeout(()=>pronto.then(entrar,()=>{}),3200);$('#intro').addEventListener('click',()=>clearTimeout(t),{once:true})}
-  let dia=hoje();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&hoje()!==dia){dia=hoje();if(P&&/^(#hoje)?$/.test(location.hash))rota()}});
+  let dia=hoje();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&hoje()!==dia){dia=hoje();if(P&&/^(#hoje)?$/.test(location.hash))rota()}},OUVE);
   if(!CONFIG.dados&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

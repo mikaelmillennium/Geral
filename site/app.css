@@ -25,12 +25,12 @@ h2{font-size:1.25rem;font-weight:700}
 .alvo h1{position:relative;width:72%}
 .lema{font-weight:700;font-size:1.125rem;position:relative}
 #intro .botao{width:min(100%,340px);position:relative}
-.igreja{width:190px;margin-top:12px;position:relative}
+.igreja{width:120px;margin-top:12px;position:relative}
 .faixas{position:absolute;inset:0;pointer-events:none}
 .faixas i{position:absolute;right:-60px;bottom:9%;width:46vw;max-width:420px;height:26px;background:var(--terra);transform:rotate(-24deg)}
 .faixas i:nth-child(2){bottom:calc(9% - 52px);height:14px;opacity:.75}.faixas i:nth-child(3){bottom:calc(9% - 88px);height:6px;opacity:.5}
 @media(max-width:640px){.faixas i{bottom:auto;top:3%;right:-90px}.faixas i:nth-child(2){top:calc(3% + 40px);bottom:auto}.faixas i:nth-child(3){top:calc(3% + 66px);bottom:auto}}
-@media(max-height:480px){#intro{gap:8px;padding-block:12px}.lema{display:none}.alvo{width:46svh}.alvo h1{width:100%}.igreja{width:150px;margin:0}}
+@media(max-height:480px){#intro{gap:8px;padding-block:12px}.lema{display:none}.alvo{width:46svh}.alvo h1{width:100%}.igreja{width:100px;margin:0}}
 @media(prefers-reduced-motion:no-preference){
   .t{animation:surge .3s both;animation-delay:calc(var(--i)*9ms)}
   .alvo h1{animation:entra .7s .55s both cubic-bezier(.2,.8,.2,1)}
