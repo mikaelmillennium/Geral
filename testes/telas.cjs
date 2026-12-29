@@ -36,6 +36,8 @@ const s=http.createServer((q,r)=>{const f=path.join(R,decodeURIComponent(q.url.s
   await p.setInputFiles('#arquivo',{name:'x.json',mimeType:'application/json',buffer:Buffer.from('lixo')});await p.waitForFunction(()=>/não é uma cópia/.test(document.querySelector('#msg').textContent));
   await p.click('#abas >> text=Bíblia');await tirar(p,'biblia');await p.click('text=Judas');await p.waitForSelector('#corpo sup');assert.equal(await H1(p),'Judas');
   p=await abrir({data:'2027-03-04T12:00:00-03:00',api:false,rota:'#biblia/PSA/23',estado:{abriu:true}});await entra(p);await p.waitForSelector('#corpo sup');assert.match(await p.textContent('#corpo'),/NVT não abriu agora.*Bíblia Livre/);assert.equal(p.fums.length,0);await tirar(p,'reserva');
+  p=await abrir({data:'2027-04-10T12:00:00-03:00'});await entra(p);await p.waitForSelector('#versiculo footer');assert.equal(await p.textContent('#versiculo p'),'Linha de poesia simulada');assert.equal(await p.textContent('#versiculo footer'),'Salmos 1.3 (NVT)');assert(await p.evaluate(()=>document.querySelector('.ora-ico path').getBBox().width>15));
+  await p.click('#versiculo footer a');await p.waitForSelector('.alvo-v');assert(await p.isVisible('.volta .ico'));
   p=await abrir({data:'2026-12-29T12:00:00-03:00'});await entra(p);assert.match(await p.textContent('.data'),/Faltam 3 dias/);await tirar(p,'antes');
   p=await abrir({data:'2028-01-02T12:00:00-03:00'});await entra(p);assert.match(await H1(p),/Siga/);
   }

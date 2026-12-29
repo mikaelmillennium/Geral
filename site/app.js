@@ -31,6 +31,11 @@ const porExtenso=s=>{const d=data(s);return`${SEM[d.getDay()]}, ${d.getDate()===
 const indice=s=>P.dias.findIndex(d=>d[0]===s);
 const trecho=([b,a,z])=>`${NOME[b]}${CAPS[b]===1?'':' '+(a===z?a:a+(z===a+1?' e ':' a ')+z)}`;
 const leitura=d=>d[1].map(trecho).join(', ');
+// Ícones: Lucide (licença ISC); mãos em oração: Material Design Icons (Apache 2.0).
+const TRACO={seta:'<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />',livro:'<path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />',ideia:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" />',lugar:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" />',lapis:'<path d="M13 21h8" /><path d="m15 5 4 4" /><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />',aspas:'<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" /><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" />'};
+const icone=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${TRACO[n]}</svg>`,seta=icone('seta');
+const MAOS='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.43 9.67C11.47 9.78 11.5 9.88 11.5 10V15.22C11.5 15.72 11.31 16.2 10.97 16.57L8.18 19.62L4.78 16.22L6 15L8.8 2.86C8.92 2.36 9.37 2 9.89 2C10.5 2 11 2.5 11 3.11V8.07C10.84 8.03 10.67 8 10.5 8C9.4 8 8.5 8.9 8.5 10V13C8.5 13.28 8.72 13.5 9 13.5S9.5 13.28 9.5 13V10C9.5 9.45 9.95 9 10.5 9C10.69 9 10.85 9.07 11 9.16C11.12 9.23 11.21 9.32 11.3 9.42C11.33 9.46 11.36 9.5 11.38 9.55C11.4 9.59 11.42 9.63 11.43 9.67M2 19L6 22L7.17 20.73L3.72 17.28L2 19M18 15L15.2 2.86C15.08 2.36 14.63 2 14.11 2C13.5 2 13 2.5 13 3.11V8.07C13.16 8.03 13.33 8 13.5 8C14.6 8 15.5 8.9 15.5 10V13C15.5 13.28 15.28 13.5 15 13.5S14.5 13.28 14.5 13V10C14.5 9.45 14.05 9 13.5 9C13.31 9 13.15 9.07 13 9.16C12.88 9.23 12.79 9.32 12.71 9.42C12.68 9.46 12.64 9.5 12.62 9.55C12.6 9.59 12.58 9.63 12.57 9.67C12.53 9.78 12.5 9.88 12.5 10V15.22C12.5 15.72 12.69 16.2 13.03 16.57L15.82 19.62L19.22 16.22L18 15M20.28 17.28L16.83 20.73L18 22L22 19L20.28 17.28Z"/></svg>';
+const secao=(n,x)=>`<h2 class="com-ico">${icone(n)}<span>${x}</span></h2>`;
 const capitulos=d=>d[1].flatMap(([b,a,z])=>Array.from({length:z-a+1},(_,i)=>[b,a+i]));
 const lista=v=>v.length<2?v.join(''):v.slice(0,-1).join(', ')+' e '+v.at(-1);
 
@@ -98,12 +103,14 @@ function telaDia(s,ehHoje){
     <p class="conta" id="conta">${n} de 365 dias lidos</p>`,i)+
   `<div class="largo">
     ${atras.length&&n?`<section class="secao"><div class="aviso"><p>${atras.length===1?'Ficou 1 dia':`Ficaram ${atras.length} dias`} para trás. Leia hoje normalmente e recupere quando puder.</p><a href="#dia/${atras[0][0]}">Abrir ${esc(leitura(atras[0]))}</a></div></section>`:''}
-    ${figs.length?`<section class="secao"><h2>${figs.length>1?'Curiosidades':'Curiosidade'} do dia</h2>${figs.map(figura).join('')}</section>`:''}
-    ${m?`<section class="secao"><h2>Onde aconteceu</h2>${m}</section>`:''}
-    <section class="secao"><div class="ora"><h2>Ore em ${MES[+s.slice(5,7)-1]}</h2><p>${esc(P.oracao[+s.slice(5,7)-1])}</p></div></section>
-    <section class="secao"><h2><label for="nota">O que Deus falou com você?</label></h2><textarea id="nota" placeholder="Escreva aqui. Fica só neste aparelho.">${esc(E.notas[s]||'')}</textarea><p class="salvo" id="salvo" role="status"></p></section>
+    ${blocoVersiculo()}
+    ${figs.length?`<section class="secao">${secao('ideia',`${figs.length>1?'Curiosidades':'Curiosidade'} do dia`)}${figs.map(figura).join('')}</section>`:''}
+    ${m?`<section class="secao">${secao('lugar','Onde aconteceu')}${m}</section>`:''}
+    <section class="secao"><div class="ora"><svg class="ora-anel" viewBox="-200 -200 400 400" aria-hidden="true">${aneis}${disco(new Set(),-1)}</svg><div class="ora-ico">${MAOS}</div><div><h2>Ore em ${MES[+s.slice(5,7)-1]}</h2><p>${esc(P.oracao[+s.slice(5,7)-1])}</p></div></div></section>
+    <section class="secao">${secao('lapis','<label for="nota">O que Deus falou com você?</label>')}<textarea id="nota" placeholder="Escreva aqui. Fica só neste aparelho.">${esc(E.notas[s]||'')}</textarea><p class="salvo" id="salvo" role="status"></p></section>
   </div>`;
   $('#lido').onclick=()=>{if(E.lidos[s])delete E.lidos[s];else E.lidos[s]=1;salvar();const y=ROLO.scrollTop;telaDia(s,ehHoje);ROLO.scrollTo(0,y);$('#lido').focus({preventScroll:true})};
+  versiculo(s);
   let t;$('#nota').oninput=e=>{const v=e.target.value;if(v.trim())E.notas[s]=v;else delete E.notas[s];const ok=salvar();clearTimeout(t);t=setTimeout(()=>{const p=$('#salvo');if(p)p.textContent=ok?'Salvo':'Não foi possível salvar neste aparelho.'},400)};
 }
 function telaHoje(){
@@ -142,13 +149,43 @@ function telaPlano(){
 }
 
 function telaLivros(b){
-  if(b){tela.innerHTML=`<div class="largo"><header class="titulo"><a class="vers" href="#biblia">Todos os livros</a><h1>${esc(NOME[b])}</h1></header><section class="secao"><ol class="caps">${Array.from({length:CAPS[b]},(_,i)=>`<li><a href="#biblia/${b}/${i+1}" aria-label="Capítulo ${i+1}">${i+1}</a></li>`).join('')}</ol></section></div>`;return}
+  if(b){tela.innerHTML=`<div class="largo"><header class="titulo"><a class="vers voltar" href="#biblia">${seta}Todos os livros</a><h1>${esc(NOME[b])}</h1></header><section class="secao"><ol class="caps">${Array.from({length:CAPS[b]},(_,i)=>`<li><a href="#biblia/${b}/${i+1}" aria-label="Capítulo ${i+1}">${i+1}</a></li>`).join('')}</ol></section></div>`;return}
   const l=x=>`<ul class="livros">${x.map(([c,n,q])=>`<li><a href="#biblia/${c}${q===1?'/1':''}">${esc(n)}</a></li>`).join('')}</ul>`;
   tela.innerHTML=`<div class="largo"><header class="titulo"><h1>Bíblia</h1></header><section class="secao"><h2>Antigo Testamento</h2>${l(P.livros.slice(0,39))}</section><section class="secao"><h2>Novo Testamento</h2>${l(P.livros.slice(39))}</section></div>`;
 }
 function telaSobre(){
   const u={};for(const f of IMG)if(f.f&&!u[f.f])u[f.f]=f;
-  tela.innerHTML=`<div class="largo"><header class="titulo"><a class="vers" href="#plano">Voltar ao plano</a><h1>Créditos</h1></header><section class="secao"><p>Textos NAA e NVT fornecidos por <a class="vers" href="https://api.bible" rel="noopener">API.Bible</a>.${CONFIG.semReserva?'':' Quando não há conexão com eles, o app usa a Bíblia Livre, de Diego Santos, Mario Sérgio e Marco Teles, 2018, licença <a class="vers" href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 BR</a>.'}</p><p>Mapas: lugares por <a class="vers" href="https://www.openbible.info/geo/">OpenBible.info</a> (CC BY 4.0), contornos por Natural Earth.</p></section><section class="secao"><h2>Imagens</h2>${Object.values(u).map(f=>`<p class="credito"><a class="vers" href="${esc(f.p)}" rel="noopener">${esc(f.t)}</a>: ${esc(f.a||'autor não informado')}, ${esc(f.l)}. Reduzida.</p>`).join('')}</section></div>`;
+  tela.innerHTML=`<div class="largo"><header class="titulo"><a class="vers voltar" href="#plano">${seta}Voltar ao plano</a><h1>Créditos</h1></header><section class="secao"><p>Textos NAA e NVT fornecidos por <a class="vers" href="https://api.bible" rel="noopener">API.Bible</a>.${CONFIG.semReserva?'':' Quando não há conexão com eles, o app usa a Bíblia Livre, de Diego Santos, Mario Sérgio e Marco Teles, 2018, licença <a class="vers" href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 BR</a>.'}</p><p>Ícones: Lucide (ISC) e Material Design Icons (Apache 2.0).</p><p>Mapas: lugares por <a class="vers" href="https://www.openbible.info/geo/">OpenBible.info</a> (CC BY 4.0), contornos por Natural Earth.</p></section><section class="secao"><h2>Imagens</h2>${Object.values(u).map(f=>`<p class="credito"><a class="vers" href="${esc(f.p)}" rel="noopener">${esc(f.t)}</a>: ${esc(f.a||'autor não informado')}, ${esc(f.l)}. Reduzida.</p>`).join('')}</section></div>`;
+}
+
+/* ---------- versículo do dia ---------- */
+const blocoVersiculo=()=>`<section class="secao" id="versiculo" aria-live="polite">${icone('aspas')}<h2>Versículo do dia</h2><blockquote><p>Abrindo…</p></blockquote></section>`;
+const FORA=/^(mt|ms|s\d?$|sp|qa|cl|cp|cd|h\d?$|r$|mr$|sr$|d$)/;
+function versos(blocos,a,z){
+  let o='',on=false;
+  for(const[e,ps]of blocos){
+    if(FORA.test(e))continue;
+    for(const[k,x]of ps){if(k==='v'){const n=x.match(/\d+/g).map(Number);on=n[0]<=z&&n.at(-1)>=a}else if(on)o+=x}
+    if(on)o+=' ';
+  }
+  // O trecho pode abrir ou fechar aspas que estão em outro versículo: tira as que ficaram sem par.
+  const p=[...o.replace(/\s+/g,' ').trim()],abertas=[];
+  p.forEach((x,i)=>{
+    if(x==='“'||x==='‘')abertas.push(i);
+    else if(x==='”'||x==='’'&&!/\p{L}/u.test(p[i+1]||'')){const u=abertas.at(-1);if(u!==undefined&&p[u]===(x==='”'?'“':'‘'))abertas.pop();else p[i]=''}
+  });
+  abertas.forEach(i=>p[i]='');
+  return p.join('').replace(/^[—–\s]+/,'').replace(/([.!?])\.$/,'$1').trim();
+}
+// Escolhido pelo dia e mês, de dentro da leitura daquele dia no plano.
+async function versiculo(s){
+  const alvo=$('#versiculo');if(!alvo)return;
+  const x=P.versos[s.slice(5)]||P.versos['02-28'],[b,c,a,z=a]=x,v=E.versao;
+  const ref=`${NOME[b]} ${c}.${a}${z===a?'':(z===a+1?',':'-')+z}`,link=`<a class="vers" href="#biblia/${b}/${c}/${a}">${esc(ref)}</a>`;
+  let txt='';
+  try{const j=await buscarCapitulo(b,c,v);txt=versos(j.blocos,a,z);if(alvo.isConnected&&txt)fums(j.token)}catch{}
+  if(!alvo.isConnected)return;
+  $('blockquote',alvo).innerHTML=txt?`<p>${esc(txt)}</p><footer>${link} (${v})</footer>`:`<footer>${link}</footer>`;
 }
 
 /* ---------- texto ---------- */
@@ -187,7 +224,7 @@ function fums(t){if(!t)return;new Image().src=`https://fums.api.bible/f3?t=${enc
 
 async function telaTexto(b,c,o){
   const minha=++vez,titulo=`${NOME[b]}${CAPS[b]===1?'':' '+c}`;
-  tela.innerHTML=`<div class="barra"><div class="largo"><a class="volta" href="${o.volta}">Voltar</a><button data-v="NVT" aria-pressed="${E.versao==='NVT'}">NVT</button><button data-v="NAA" aria-pressed="${E.versao==='NAA'}">NAA</button><button data-l="-2" aria-label="Diminuir letra">A−</button><button data-l="2" aria-label="Aumentar letra">A+</button></div></div>
+  tela.innerHTML=`<div class="barra"><div class="largo"><a class="volta voltar" href="${o.volta}">${seta}Voltar</a><button data-v="NVT" aria-pressed="${E.versao==='NVT'}">NVT</button><button data-v="NAA" aria-pressed="${E.versao==='NAA'}">NAA</button><button data-l="-2" aria-label="Diminuir letra">A−</button><button data-l="2" aria-label="Aumentar letra">A+</button></div></div>
   <article class="largo texto" style="--letra:${E.letra}px"><h1>${esc(titulo)}</h1><div id="corpo" aria-live="polite"><p>Abrindo…</p></div></article>
   <div class="largo"><div id="figs"></div><div class="passos">${o.antes?`<a class="botao linha" href="${o.antes}">Anterior</a>`:''}${o.fim?`<button class="botao" id="fim">Concluir leitura</button>`:o.depois?`<a class="botao" href="${o.depois}">${esc(o.rotulo||'Próximo')}</a>`:''}</div><p class="credito" id="direitos" style="padding-bottom:40px"></p></div>`;
   $$('[data-v]').forEach(x=>x.onclick=()=>{if(E.versao===x.dataset.v)return;E.versao=x.dataset.v;salvar();telaTexto(b,c,{...o,verso:0}).then(()=>$(`[data-v="${E.versao}"]`)?.focus({preventScroll:true}))});

@@ -43,7 +43,7 @@ h2{font-size:1.25rem;font-weight:700}
 #app{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .largo{width:min(100% - 40px,680px);margin-inline:auto}
 #abas{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--noite);padding-bottom:env(safe-area-inset-bottom)}
-#abas a{flex:0 1 200px;min-height:64px;display:grid;place-items:center;color:var(--marfim);text-decoration:none;font-weight:600;border-top:4px solid transparent}
+#abas a{flex:0 1 200px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.875rem;color:var(--marfim);text-decoration:none;font-weight:600;border-top:4px solid transparent}
 #abas a[aria-current]{border-color:var(--terra);font-weight:800}
 .topo{background:var(--noite);color:var(--marfim);overflow:hidden;position:relative;padding:max(20px,env(safe-area-inset-top)) 0 36px}
 .topo .largo{position:relative}
@@ -65,16 +65,32 @@ h2{font-size:1.25rem;font-weight:700}
 .fig img{width:100%;max-height:440px;object-fit:contain}
 .fig h3{font-size:1.125rem;font-weight:700;margin:14px 0 4px}
 .fig p{max-width:60ch}
-.fig.so{border-left:6px solid var(--terra);padding:4px 0 4px 18px}.fig.so h3{margin-top:0}
+.fig.so{background:#E9E3D6;border-radius:4px;padding:20px}.fig.so h3{margin-top:0}
 .fig small,.credito{display:block;color:var(--suave);font-size:.8125rem;line-height:1.45;margin-top:8px}
 .vers{font-weight:600;color:var(--tijolo);text-decoration:none}
 .vers:hover{text-decoration:underline}
+.voltar{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+.com-ico{display:flex;align-items:center;gap:10px}.com-ico .ico{color:var(--tijolo)}
+/* o versículo é a primeira leitura da página: maior que tudo abaixo do topo */
+#versiculo{position:relative}
+#versiculo>.ico{width:36px;height:36px;fill:var(--terra);stroke:none;margin-bottom:12px;transform:rotate(180deg)}
+#versiculo h2{font-size:1rem;margin-bottom:8px}
+#versiculo blockquote{margin:0}
+#versiculo p{font-size:clamp(1.25rem,5.4vw,1.625rem);font-weight:600;line-height:1.4;letter-spacing:-.01em;text-wrap:pretty}
+#versiculo footer{margin-top:12px}
 .mapa{background:#C5D5DC;border-radius:4px;overflow:hidden}
 .mapa svg{width:100%;height:auto}
 .mapa text{font:600 13px Montserrat,sans-serif;fill:var(--noite);paint-order:stroke;stroke:#F4F1EA;stroke-width:3.5px;stroke-linejoin:round}
 .mapa .reg{font-weight:500;font-style:italic;letter-spacing:.05em;fill:#5B4A35}.mapa .agua{font-style:italic;font-weight:500;fill:#1E5068}
-.ora{background:var(--marinho);color:var(--marfim);padding:28px;border-radius:4px}
-.ora p{font-size:1.375rem;font-weight:700;line-height:1.3;margin-top:6px}
+.ora{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:24px;background:var(--noite);color:var(--marfim);padding:28px 24px 32px;border-radius:4px}
+.ora>*{position:relative}
+.ora .ora-anel{position:absolute;width:320px;max-width:none;right:-120px;top:-120px;pointer-events:none}
+.ora-ico{width:76px;height:76px;border-radius:50%;background:var(--terra);color:var(--noite);display:grid;place-items:center}
+.ora-ico svg{width:46px;height:46px}
+.ora h2{font-size:1rem;font-weight:600}
+.ora p{font-size:clamp(1.625rem,7.4vw,2.25rem);font-weight:800;font-style:italic;letter-spacing:-.02em;line-height:1.12;margin-top:6px;text-wrap:balance}
+@media(min-width:600px){.ora{flex-direction:row;align-items:center;padding:36px 32px}.ora-ico{width:96px;height:96px;flex:none}.ora-ico svg{width:58px;height:58px}}
 textarea{display:block;width:100%;min-height:132px;padding:16px;border:1.5px solid #8B938F;border-radius:4px;background:#FFFDF8;resize:vertical;line-height:1.55}
 .aviso{border-left:0;background:#E9E3D6;border-radius:4px;padding:18px 20px}
 .aviso a{font-weight:700;display:inline-block;padding:10px 0 0}
