@@ -52,6 +52,12 @@ const HTML = '<!DOCTYPE html><meta charset=utf-8><meta name=viewport id=wixMobil
       await p.setViewportSize({ width: w, height: alto }); await p.waitForTimeout(400); await p.screenshot({ path: `${FOTOS}/novo-${w}.png` }); console.log(w, 'altura', alto);
     }
   }));
+  // Nenhum texto de botão passa da borda, nem em celular estreito.
+  await Promise.all([390, 360, 320].map(async w => {
+    const [p, f] = await abrir(w, 800); await f.locator('.hl').waitFor(); await p.waitForFunction(w => innerWidth === w, w); await p.waitForTimeout(500);
+    assert.deepEqual(await f.locator('.btn, .cbtn').evaluateAll(l => l.filter(b => b.offsetWidth && b.scrollWidth > b.clientWidth).map(b => b.textContent.trim())), [], 'botão com texto para fora em ' + w);
+    if (FOTOS) await f.locator('.pay').screenshot({ path: `${FOTOS}/pay-${w}.png` });
+  }));
   // Comprovante: campos vazios, arquivo falso, PDF certo.
   {
     const [p, f] = await abrir(390, 844, base + '#comprovante');
