@@ -42,9 +42,9 @@ No painel do Wix, abra **CMS**. A mudança aparece na página em cerca de 1 minu
 | Retiro 2 - Lotes e preços | ligue **Esgotado?** quando um lote acabar; o próximo da ordem vira o lote aberto |
 | Retiro 3 - Fotos do sítio | fotos, legendas e ordem |
 | Retiro 4 - Incluso na inscrição | itens e ícones |
-| Retiro 5 - Comprovantes recebidos | cópia do que chega; o Google Drive continua recebendo como antes |
+| Retiro 5 - Comprovantes recebidos | cópia do que chega; o Google Drive continua recebendo como antes. Para ver o arquivo, abra o item e use a seta de **baixar**; o botão Abrir dá erro porque o arquivo é privado |
 
-### Instalar (uma vez)
+### Instalar (feito em 29/12/2026; aqui para referência)
 
 1. No editor do Wix, com o modo de desenvolvedor ligado, crie `Backend/retiro.js` com o conteúdo de `wix/retiro.js`.
 2. No fim do `Backend/http-functions.js` que já existe, acrescente o bloco "Página do retiro" do fim de `wix/http-functions.js`. Não apague o resto.
