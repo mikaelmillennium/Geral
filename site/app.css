@@ -118,7 +118,7 @@ textarea{display:block;width:100%;min-height:132px;padding:16px;border:1.5px sol
 .texto .q{margin:0 0 .1em;padding-left:2.4em;text-indent:-1.2em}.texto .q2{padding-left:3.6em}
 .texto .vao{height:.8em;margin:0}.texto .d{font-style:italic}
 .texto sup{font-size:.62em;font-weight:700;color:var(--tijolo);margin-right:.3em;line-height:0;text-indent:0}
-.texto .nd{font-variant:small-caps}.texto .add{font-style:italic}
+.texto .nd,.texto .sc{font-variant:small-caps}.texto .add{font-style:italic}
 .texto .ref{color:var(--suave);font-size:.85em}
 .texto .alvo-v{background:#F6D3C5;border-radius:2px}
 .passos{display:flex;gap:12px;padding:28px 0 8px}.passos .botao{flex:1}
