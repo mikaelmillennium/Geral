@@ -36,6 +36,21 @@ const s=http.createServer((q,r)=>{const f=path.join(R,decodeURIComponent(q.url.s
   await p.setInputFiles('#arquivo',{name:'x.json',mimeType:'application/json',buffer:Buffer.from('lixo')});await p.waitForFunction(()=>/não é uma cópia/.test(document.querySelector('#msg').textContent));
   await p.click('#abas >> text=Bíblia');await tirar(p,'biblia');await p.click('text=Judas');await p.waitForSelector('#corpo sup');assert.equal(await H1(p),'Judas');
   p=await abrir({data:'2027-03-04T12:00:00-03:00',api:false,rota:'#biblia/PSA/23',estado:{abriu:true}});await entra(p);await p.waitForSelector('#corpo sup');assert.match(await p.textContent('#corpo'),/NAA não abriu agora.*Bíblia Livre/);assert.equal(p.fums.length,0);await tirar(p,'reserva');
+  p=await abrir({data:'2027-01-01T12:00:00-03:00'});await entra(p);
+  {const conta=()=>p.textContent('.car-setas span'),vista=()=>p.evaluate(()=>{const r=document.querySelector('.faixa').getBoundingClientRect();return[...document.querySelectorAll('.faixa .fig')].filter(x=>{const q=x.getBoundingClientRect();return Math.abs(q.left-r.left)<2&&q.height<=r.height+1}).map(x=>x.querySelector('h3').textContent).join()});
+  assert.equal(await p.locator('.faixa .fig').count(),3);assert.equal(await conta(),'1 de 3');assert.equal(await vista(),'Rio Eufrates');
+  await p.click('[data-passo="1"]');await p.clock.runFor(500);assert.equal(await conta(),'2 de 3');assert.equal(await vista(),'Onde ficava o Éden?');
+  await p.click('[data-passo="1"]');await p.clock.runFor(500);assert.equal(await conta(),'3 de 3');assert.equal(await vista(),'Varão e varoa');await semRolagem(p,'carrossel');
+  await p.click('[data-passo="-1"]');await p.clock.runFor(500);assert.equal(await conta(),'2 de 3')}
+  {const lidos=Object.fromEntries(dias.slice(0,7).map(d=>[d[0],1]));p=await abrir({data:'2027-01-08T12:00:00-03:00',estado:{abriu:true,lidos,notas:{'2027-01-02':'Minha nota'}}});await entra(p);
+  await p.click('text=Salvar agora');await p.waitForSelector('#guardar');const[d]=await Promise.all([p.waitForEvent('download'),p.click('[data-nuvem=drive]')]);assert.equal(d.suggestedFilename(),'avanco-2027-2027-01-08.txt');const copia=fs.readFileSync(await d.path());
+  assert.match(await p.textContent('#msg'),/Google Drive/);await p.click('#abas >> text=Hoje');assert.equal(await p.locator('text=Salvar agora').count(),0);
+  // celular com tela de compartilhar: cancelar não conta como salvo; aceitar conta
+  await p.evaluate(()=>{const m=matchMedia;window.matchMedia=q=>q.includes('coarse')?{matches:true}:m(q);navigator.canShare=()=>true;navigator.share=async x=>{window.enviado=x.files[0].name;if(window.cancela)throw new DOMException('x','AbortError')};window.cancela=true});
+  await p.click('#abas >> text=Plano');await p.click('[data-nuvem=icloud]');await p.waitForFunction(()=>/não foi salva/.test(document.querySelector('#msg').textContent));
+  await p.evaluate(()=>{window.cancela=false});await p.click('[data-nuvem=icloud]');await p.waitForFunction(()=>/Pronto/.test(document.querySelector('#msg').textContent)&&/\.txt$/.test(window.enviado));
+  // outro aparelho recupera tudo
+  p=await abrir({data:'2027-01-08T12:00:00-03:00'});await entra(p);await p.click('#abas >> text=Plano');await p.setInputFiles('#arquivo',{name:'c.txt',mimeType:'text/plain',buffer:copia});await p.waitForFunction(()=>/Pronto/.test(document.querySelector('#msg').textContent));assert.match(await p.textContent('#total'),/^7 de/);assert.match(await p.textContent('.nota'),/Minha nota/)}
   p=await abrir({data:'2027-04-10T12:00:00-03:00'});await entra(p);await p.waitForSelector('#versiculo footer');assert.equal(await p.textContent('#versiculo p'),'Linha de poesia simulada');assert.equal(await p.textContent('#versiculo footer'),'Salmos 1.3 (NAA)');assert(await p.evaluate(()=>document.querySelector('.ora-ico path').getBBox().width>15));
   await p.click('#versiculo footer a');await p.waitForSelector('.alvo-v');assert(await p.isVisible('.volta .ico'));
   for(const[estado,certa]of[[{abriu:true,versao:'NVT'},'NAA'],[{abriu:true,versao:'NVT',escolheu:true},'NVT']]){p=await abrir({data:'2027-04-10T12:00:00-03:00',estado});await entra(p);await p.waitForSelector('#versiculo footer');assert.equal(await p.textContent('#versiculo footer'),`Salmos 1.3 (${certa})`)}

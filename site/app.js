@@ -19,6 +19,7 @@ function limpar(o){
   // A NAA é a principal; a NVT só fica guardada se a pessoa tocou nela.
   if(o?.versao==='NVT'&&o.escolheu===true){r.versao='NVT';r.escolheu=true}
   if(o?.letra>=15&&o.letra<=30)r.letra=+o.letra;
+  if(o?.copia>0)r.copia=Math.min(365,+o.copia);
   r.abriu=!!o?.abriu;return r;
 }
 try{E=limpar(JSON.parse(localStorage.getItem(CHAVE)))}catch{}
@@ -33,7 +34,7 @@ const indice=s=>P.dias.findIndex(d=>d[0]===s);
 const trecho=([b,a,z])=>`${NOME[b]}${CAPS[b]===1?'':' '+(a===z?a:a+(z===a+1?' e ':' a ')+z)}`;
 const leitura=d=>d[1].map(trecho).join(', ');
 // Ícones: Lucide (licença ISC); mãos em oração: Material Design Icons (Apache 2.0).
-const TRACO={seta:'<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />',livro:'<path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />',ideia:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" />',lugar:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" />',lapis:'<path d="M13 21h8" /><path d="m15 5 4 4" /><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />',aspas:'<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" /><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" />'};
+const TRACO={frente:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',nuvem:'<path d="M12 13v8"/><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="m8 17 4-4 4 4"/>',seta:'<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />',livro:'<path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />',ideia:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" />',lugar:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" />',lapis:'<path d="M13 21h8" /><path d="m15 5 4 4" /><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />',aspas:'<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" /><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" />'};
 const icone=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${TRACO[n]}</svg>`,seta=icone('seta');
 const MAOS='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.43 9.67C11.47 9.78 11.5 9.88 11.5 10V15.22C11.5 15.72 11.31 16.2 10.97 16.57L8.18 19.62L4.78 16.22L6 15L8.8 2.86C8.92 2.36 9.37 2 9.89 2C10.5 2 11 2.5 11 3.11V8.07C10.84 8.03 10.67 8 10.5 8C9.4 8 8.5 8.9 8.5 10V13C8.5 13.28 8.72 13.5 9 13.5S9.5 13.28 9.5 13V10C9.5 9.45 9.95 9 10.5 9C10.69 9 10.85 9.07 11 9.16C11.12 9.23 11.21 9.32 11.3 9.42C11.33 9.46 11.36 9.5 11.38 9.55C11.4 9.59 11.42 9.63 11.43 9.67M2 19L6 22L7.17 20.73L3.72 17.28L2 19M18 15L15.2 2.86C15.08 2.36 14.63 2 14.11 2C13.5 2 13 2.5 13 3.11V8.07C13.16 8.03 13.33 8 13.5 8C14.6 8 15.5 8.9 15.5 10V13C15.5 13.28 15.28 13.5 15 13.5S14.5 13.28 14.5 13V10C14.5 9.45 14.05 9 13.5 9C13.31 9 13.15 9.07 13 9.16C12.88 9.23 12.79 9.32 12.71 9.42C12.68 9.46 12.64 9.5 12.62 9.55C12.6 9.59 12.58 9.63 12.57 9.67C12.53 9.78 12.5 9.88 12.5 10V15.22C12.5 15.72 12.69 16.2 13.03 16.57L15.82 19.62L19.22 16.22L18 15M20.28 17.28L16.83 20.73L18 22L22 19L20.28 17.28Z"/></svg>';
 const secao=(n,x)=>`<h2 class="com-ico">${icone(n)}<span>${x}</span></h2>`;
@@ -86,6 +87,22 @@ function mapa(ks){
 /* ---------- figuras ---------- */
 const figura=f=>`<figure class="fig${f.f?'':' so'}">${f.f?`<button data-zoom="${esc(f.f)}" aria-label="Ampliar imagem: ${esc(f.t)}"><img src="${esc(arq('img/dia/'+f.f))}" width="${f.w}" height="${f.h}" loading="lazy" alt="${esc(f.t)}"></button>`:''}<figcaption><h3>${esc(f.t)}</h3><p>${esc(f.x)} <a class="vers" href="#biblia/${f.b}/${f.c}/${f.v}">${esc(NOME[f.b])} ${f.c}.${f.v}</a></p></figcaption></figure>`;
 const figurasDe=(b,c)=>IMG.filter(f=>f.b===b&&f.c===c);
+// Com mais de uma curiosidade vira carrossel: setas, contador e deslizar com o dedo.
+const carrossel=(titulo,fs)=>fs.length<2?`<section class="secao">${secao('ideia',titulo)}${fs.map(figura).join('')}</section>`
+  :`<section class="secao carrossel" role="group" aria-label="${titulo}"><div class="car-topo">${secao('ideia',titulo)}<div class="car-setas"><button data-passo="-1" aria-label="Curiosidade anterior">${seta}</button><span aria-live="polite">1 de ${fs.length}</span><button data-passo="1" aria-label="Próxima curiosidade">${icone('frente')}</button></div></div><div class="faixa">${fs.map(figura).join('')}</div></section>`;
+function ligarCarrossel(){
+  const c=$('.carrossel');if(!c)return;
+  const faixa=$('.faixa',c),itens=$$('.fig',faixa),bts=$$('[data-passo]',c),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let i=0,t;
+  const passo=()=>itens[1].offsetLeft-itens[0].offsetLeft;
+  const altura=()=>{faixa.style.height=itens[i].offsetHeight+'px'};
+  const marcar=()=>{$('[aria-live]',c).textContent=`${i+1} de ${itens.length}`;bts[0].setAttribute('aria-disabled',i===0);bts[1].setAttribute('aria-disabled',i===itens.length-1);altura()};
+  bts.forEach(b=>b.onclick=()=>{const n=Math.min(itens.length-1,Math.max(0,i+ +b.dataset.passo));if(n===i)return;i=n;marcar();faixa.scrollTo({left:n*passo(),behavior:calmo?'auto':'smooth'})});
+  // Ao deslizar com o dedo, espera a rolagem parar para trocar o contador e a altura.
+  faixa.onscroll=()=>{clearTimeout(t);t=setTimeout(()=>{const n=Math.round(faixa.scrollLeft/passo());if(n!==i&&itens[n]){i=n;marcar()}},120)};
+  const o=new ResizeObserver(()=>faixa.isConnected?altura():o.disconnect());itens.forEach(x=>o.observe(x));
+  marcar();
+}
 function figurasDoDia(d){
   const l=capitulos(d).flatMap(([b,c])=>figurasDe(b,c)),m={};
   return l.filter(f=>m[f.f||f.t]?false:m[f.f||f.t]=1);
@@ -105,13 +122,14 @@ function telaDia(s,ehHoje){
   `<div class="largo">
     ${atras.length&&n?`<section class="secao"><div class="aviso"><p>${atras.length===1?'Ficou 1 dia':`Ficaram ${atras.length} dias`} para trás. Leia hoje normalmente e recupere quando puder.</p><a href="#dia/${atras[0][0]}">Abrir ${esc(leitura(atras[0]))}</a></div></section>`:''}
     ${blocoVersiculo()}
-    ${figs.length?`<section class="secao">${secao('ideia',`${figs.length>1?'Curiosidades':'Curiosidade'} do dia`)}${figs.map(figura).join('')}</section>`:''}
+    ${ehHoje&&n-(E.copia||0)>=7?`<section class="secao"><div class="aviso"><p>Salve uma cópia da sua evolução no iCloud ou no Google Drive.</p><a href="#plano/copia">Salvar agora</a></div></section>`:''}
+    ${figs.length?carrossel(`${figs.length>1?'Curiosidades':'Curiosidade'} do dia`,figs):''}
     ${m?`<section class="secao">${secao('lugar','Onde aconteceu')}${m}</section>`:''}
     <section class="secao"><div class="ora"><svg class="ora-anel" viewBox="-200 -200 400 400" aria-hidden="true">${aneis}${disco(new Set(),-1)}</svg><div class="ora-ico">${MAOS}</div><div><h2>Ore em ${MES[+s.slice(5,7)-1]}</h2><p>${esc(P.oracao[+s.slice(5,7)-1])}</p></div></div></section>
     <section class="secao">${secao('lapis','<label for="nota">O que Deus falou com você?</label>')}<textarea id="nota" placeholder="Escreva aqui. Fica só neste aparelho.">${esc(E.notas[s]||'')}</textarea><p class="salvo" id="salvo" role="status"></p></section>
   </div>`;
   $('#lido').onclick=()=>{if(E.lidos[s])delete E.lidos[s];else E.lidos[s]=1;salvar();const y=ROLO.scrollTop;telaDia(s,ehHoje);ROLO.scrollTo(0,y);$('#lido').focus({preventScroll:true})};
-  versiculo(s);
+  versiculo(s);ligarCarrossel();
   let t;$('#nota').oninput=e=>{const v=e.target.value;if(v.trim())E.notas[s]=v;else delete E.notas[s];const ok=salvar();clearTimeout(t);t=setTimeout(()=>{const p=$('#salvo');if(p)p.textContent=ok?'Salvo':'Não foi possível salvar neste aparelho.'},400)};
 }
 function telaHoje(){
@@ -125,6 +143,20 @@ function telaHoje(){
   }else tela.innerHTML=topo(`<p class="data">O plano de 2027 terminou</p><h1>${n===365?'Você leu a Bíblia inteira':'Siga avançando'}</h1><p class="quando">${n===365?'Foram 365 dias. "Prossigo para o alvo." Filipenses 3.14':`Você leu ${n} de 365 dias. As leituras continuam aqui para você terminar.`}</p><div class="acoes"><a class="botao" href="#plano">Abrir o plano</a></div>`);
 }
 
+// No celular abre a tela de compartilhar do aparelho; no computador baixa o arquivo.
+// É .txt porque o Chrome não deixa compartilhar .json.
+async function guardarCopia(onde){
+  const nome=`avanco-2027-${hoje()}.txt`,texto=JSON.stringify({...E,copia:undefined}),n=feitos().size;
+  const diz=x=>{const m=$('#msg');if(m)m.textContent=x},feito=x=>{E.copia=Math.max(1,n);salvar();diz(x)};
+  const f=new File([texto],nome,{type:'text/plain'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){
+    try{await navigator.share({files:[f]});return feito('Pronto. Confira se a cópia está no lugar que você escolheu.')}
+    catch(e){if(e.name==='AbortError')return diz('A cópia não foi salva.')}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);
+  feito(`O arquivo ${nome} foi baixado. Agora guarde no ${onde==='icloud'?'iCloud Drive':'Google Drive'}.`);
+}
+
 function telaPlano(){
   const h=hoje(),n=feitos().size;
   if(mesVisto===null)mesVisto=h.startsWith('2027')?+h.slice(5,7)-1:0;
@@ -133,18 +165,20 @@ function telaPlano(){
   <div class="meses" role="group" aria-label="Mês">${MES.map((m,i)=>`<button data-mes="${i}" aria-pressed="${i===mesVisto}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>
   <ul class="dias">${dias.map(d=>`<li><a href="#dia/${d[0]}"><span${d[0]===h?' class="agora"':''}>${d[0]===h?'Hoje':SEM[data(d[0]).getDay()].slice(0,3)+' '+ +d[0].slice(8)}</span><b>${esc(leitura(d))}</b></a><button class="marca-dia" data-dia="${d[0]}" aria-pressed="${!!E.lidos[d[0]]}" aria-label="Lido: ${esc(leitura(d))}"><i></i></button></li>`).join('')}</ul>
   <section class="secao"><h2>Minhas anotações</h2>${notas.length?notas.map(d=>`<div class="nota"><a href="#dia/${d[0]}">${+d[0].slice(8)} de ${MES[+d[0].slice(5,7)-1]}, ${esc(leitura(d))}</a>${esc(E.notas[d[0]])}</div>`).join(''):'<p>O que você escrever em cada dia aparece aqui.</p>'}</section>
-  <section class="secao"><h2>Trocar de aparelho</h2><p>Seu progresso fica só neste aparelho. Salve uma cópia e abra no outro.</p><div class="ajustes"><button class="botao linha" id="copia">Salvar cópia</button><button class="botao linha" id="abrir">Abrir cópia</button><input type="file" id="arquivo" accept="application/json,.json" hidden></div><p class="salvo" id="msg" role="status"></p></section>
+  <section class="secao" id="guardar">${secao('nuvem','Salvar minha evolução')}<p>Seus dias lidos e anotações ficam só neste aparelho. Salve uma cópia para não perder nada se trocar de celular.</p>
+  <ul class="nuvens"><li><button class="botao" data-nuvem="icloud">Salvar no iCloud</button><p>Toque em "Salvar em Arquivos" e escolha "iCloud Drive".</p></li><li><button class="botao" data-nuvem="drive">Salvar no Google Drive</button><p>Toque em "Drive" na lista de aplicativos.</p></li></ul>
+  <p>Para recuperar, toque abaixo e escolha o arquivo que você salvou.</p><div class="ajustes"><button class="botao linha" id="abrir">Recuperar cópia</button><input type="file" id="arquivo" accept="text/plain,application/json,.txt,.json" hidden></div><p class="salvo" id="msg" role="status"></p></section>
   <section class="secao"><a class="vers" href="#sobre">Créditos das imagens, mapas e textos</a></section></div>`;
   const faixa=$('.meses'),at=$('[aria-pressed=true]',faixa);faixa.scrollLeft=at.offsetLeft-faixa.offsetLeft-20;
   $$('[data-mes]').forEach(b=>b.onclick=()=>{mesVisto=+b.dataset.mes;telaPlano();$(`[data-mes="${mesVisto}"]`).focus({preventScroll:true})});
   $$('[data-dia]').forEach(b=>b.onclick=()=>{const s=b.dataset.dia;if(E.lidos[s])delete E.lidos[s];else E.lidos[s]=1;salvar();b.setAttribute('aria-pressed',!!E.lidos[s]);$('#total').textContent=`${feitos().size} de 365 dias lidos`});
-  $('#copia').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(E)],{type:'application/json'}));a.download='avanco-2027.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)};
+  $$('[data-nuvem]').forEach(b=>b.onclick=()=>guardarCopia(b.dataset.nuvem));
   $('#abrir').onclick=()=>$('#arquivo').click();
   $('#arquivo').onchange=async e=>{
     try{const o=JSON.parse(await e.target.files[0].text());if(!o||typeof o.lidos!=='object'||typeof o.notas!=='object')throw 0;
       const n=limpar(o);Object.assign(E.lidos,n.lidos);
       for(const k in n.notas)E.notas[k]=E.notas[k]&&E.notas[k]!==n.notas[k]&&!E.notas[k].includes(n.notas[k])?E.notas[k]+'\n\n'+n.notas[k]:E.notas[k]?.includes(n.notas[k])?E.notas[k]:n.notas[k];
-      salvar();telaPlano();$('#msg').textContent='Pronto. A cópia foi somada ao que já estava aqui.';
+      E.copia=Math.max(1,feitos().size);salvar();telaPlano();$('#msg').textContent='Pronto. A cópia foi somada ao que já estava aqui.';
     }catch{$('#msg').textContent='Este arquivo não é uma cópia do Avanço 2027.'}
   };
 }
@@ -239,7 +273,7 @@ async function telaTexto(b,c,o){
   $('#direitos').innerHTML=esc((j.copyright||'').trim().replace(/([^.])$/,'$1.'))+(outra?'':' Texto fornecido por <a href="https://api.bible" rel="noopener">API.Bible</a>.');
   if(!outra)fums(j.token);
   const fs=figurasDe(b,c);
-  if(fs.length)$('#figs').innerHTML=`<section class="secao"><h2>Neste capítulo</h2>${fs.map(figura).join('')}</section>`;
+  if(fs.length){$('#figs').innerHTML=carrossel('Neste capítulo',fs);ligarCarrossel()}
   if(o.verso){const s=RAIZ.getElementById('v'+o.verso);if(s){s.classList.add('alvo-v');s.scrollIntoView({block:'center'})}}
 }
 
@@ -250,7 +284,7 @@ function rota(){
   if($('#zoom').open)$('#zoom').close();
   ROLO.scrollTo(0,0);
   if(r==='dia'&&indice(a)>=0)telaDia(a,a===hoje());
-  else if(r==='plano'||r==='sobre'){aba='plano';r==='sobre'?telaSobre():telaPlano()}
+  else if(r==='plano'||r==='sobre'){aba='plano';if(r==='sobre')telaSobre();else{telaPlano();if(a==='copia')$('#guardar').scrollIntoView()}}
   else if(r==='biblia'){
     aba='biblia';
     if(!Object.hasOwn(CAPS,a||''))telaLivros();

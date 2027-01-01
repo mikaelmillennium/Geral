@@ -67,6 +67,20 @@ h2{font-size:1.25rem;font-weight:700}
 .fig p{max-width:60ch}
 .fig.so{background:#E9E3D6;border-radius:4px;padding:20px}.fig.so h3{margin-top:0}
 .fig small,.credito{display:block;color:var(--suave);font-size:.8125rem;line-height:1.45;margin-top:8px}
+.car-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.car-setas{display:flex;align-items:center;gap:10px;margin-left:auto}
+.car-setas button{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--noite);color:var(--marfim)}
+@media(hover:hover){.car-setas button:hover{background:var(--tijolo)}}
+.car-setas button[aria-disabled=true]{background:#E0DACD;color:#7D8790;cursor:default}
+.car-setas span{font-size:.9375rem;font-weight:600;font-variant-numeric:tabular-nums;min-width:3.4em;text-align:center}
+.faixa{position:relative;display:flex;align-items:flex-start;gap:16px;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;transition:height .25s ease-out}
+.faixa::-webkit-scrollbar{display:none}
+.faixa .fig{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:start;scroll-snap-stop:always}
+@media(prefers-reduced-motion:reduce){.faixa{transition:none}}
+.nuvens{list-style:none;padding:0;margin:20px 0 28px;display:grid;gap:20px}
+.nuvens .botao{width:100%}.nuvens p{margin-top:8px;font-size:.9375rem;color:var(--suave)}
+@media(min-width:600px){.nuvens{grid-template-columns:1fr 1fr}}
+@media(pointer:fine){.nuvens p{display:none}}
 .vers{font-weight:600;color:var(--tijolo);text-decoration:none}
 .vers:hover{text-decoration:underline}
 .voltar{display:inline-flex;align-items:center;gap:8px;min-height:44px}
