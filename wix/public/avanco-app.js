@@ -182,7 +182,7 @@ function telaPlano(){
   <section class="secao" id="guardar">${secao('nuvem','Salvar minha evolução')}<p>Seus dias lidos e anotações ficam só neste aparelho. Salve uma cópia para não perder nada se trocar de celular.</p>
   ${NUVENS}
   <p>Para recuperar, toque abaixo e escolha o arquivo que você salvou.</p><div class="ajustes"><button class="botao linha" id="abrir">Recuperar cópia</button><input type="file" id="arquivo" accept="text/plain,application/json,.txt,.json" hidden></div><p class="salvo" id="msg" role="status"></p></section>
-  <section class="secao"><a class="vers" href="#sobre">Créditos das imagens, mapas e textos</a></section></div>`;
+  <section class="secao"><a class="vers" href="#sobre">Créditos do app</a></section></div>`;
   const faixa=$('.meses'),at=$('[aria-pressed=true]',faixa);faixa.scrollLeft=at.offsetLeft-faixa.offsetLeft-20;
   $$('[data-mes]').forEach(b=>b.onclick=()=>{mesVisto=+b.dataset.mes;telaPlano();$(`[data-mes="${mesVisto}"]`).focus({preventScroll:true})});
   $$('[data-dia]').forEach(b=>b.onclick=()=>{const s=b.dataset.dia;if(E.lidos[s])delete E.lidos[s];else E.lidos[s]=1;salvar();b.setAttribute('aria-pressed',!!E.lidos[s]);$('#total').textContent=`${feitos().size} de 365 dias lidos`});
@@ -204,7 +204,7 @@ function telaLivros(b){
 }
 function telaSobre(){
   const u={};for(const f of IMG)if(f.f&&!u[f.f])u[f.f]=f;
-  tela.innerHTML=`<div class="largo"><header class="titulo"><a class="vers voltar" href="#plano">${seta}Voltar ao plano</a><h1>Créditos</h1></header><section class="secao"><p>Textos NAA e NVT fornecidos por <a class="vers" href="https://api.bible" rel="noopener">API.Bible</a>.${CONFIG.semReserva?'':' Quando não há conexão com eles, o app usa a Bíblia Livre, de Diego Santos, Mario Sérgio e Marco Teles, 2018, licença <a class="vers" href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 BR</a>.'}</p><p>Ícones: Lucide (ISC) e Material Design Icons (Apache 2.0).</p><p>Mapas: lugares por <a class="vers" href="https://www.openbible.info/geo/">OpenBible.info</a> (CC BY 4.0), contornos por Natural Earth.</p></section><section class="secao"><h2>Imagens</h2>${Object.values(u).map(f=>`<p class="credito"><a class="vers" href="${esc(f.p)}" rel="noopener">${esc(f.t)}</a>: ${esc(f.a||'autor não informado')}, ${esc(f.l)}. Reduzida.</p>`).join('')}</section></div>`;
+  tela.innerHTML=`<div class="largo"><header class="titulo"><a class="vers voltar" href="#plano">${seta}Voltar ao plano</a><h1>Créditos</h1></header><section class="secao"><h2>Idealização e criação</h2><p><strong>Israel Danon</strong>, para a Igreja de Nova Vida da Tijuca.</p></section><section class="secao"><h2>Textos, ícones e mapas</h2><p>Textos NAA e NVT fornecidos por <a class="vers" href="https://api.bible" rel="noopener">API.Bible</a>.${CONFIG.semReserva?'':' Quando não há conexão com eles, o app usa a Bíblia Livre, de Diego Santos, Mario Sérgio e Marco Teles, 2018, licença <a class="vers" href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 BR</a>.'}</p><p>Ícones: Lucide (ISC) e Material Design Icons (Apache 2.0).</p><p>Mapas: lugares por <a class="vers" href="https://www.openbible.info/geo/">OpenBible.info</a> (CC BY 4.0), contornos por Natural Earth.</p></section><section class="secao"><h2>Imagens</h2>${Object.values(u).map(f=>`<p class="credito"><a class="vers" href="${esc(f.p)}" rel="noopener">${esc(f.t)}</a>: ${esc(f.a||'autor não informado')}, ${esc(f.l)}. Reduzida.</p>`).join('')}</section></div>`;
 }
 
 /* ---------- versículo do dia ---------- */
