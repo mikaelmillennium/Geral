@@ -37,6 +37,8 @@ const FONTES = {j(fontes)};
 const ESTILO = {j(css)};
 const CORPO = {j(corpo)};
 const BASE = {j(config)};
+// Icone do atalho na tela do celular: site/img/icone-512.png, na galeria do Wix.
+const ICONE = 'https://static.wixstatic.com/media/e80db9_d8bf585a25ec4f46b0ce3e8bf0c52585~mv2.png';
 function app(CONFIG) {{
 {le('app.js')}
 }}
@@ -67,6 +69,32 @@ class AvancoApp extends HTMLElement {{
       this.vigia.observe(document.head, {{ childList: true, subtree: true, attributes: true, attributeFilter: ['content'] }});
       acertar();
     }}
+    // Atalho na tela do celular com o icone e o nome do Avanco, so nesta pagina.
+    // O Wix pode refazer o cabecalho depois de carregar, dai a vigia (com limite).
+    this.nomes = ['apple-mobile-web-app-title', 'application-name'].map(n => {{
+      const m = document.createElement('meta');
+      m.name = n; m.content = 'Avanço 2027';
+      document.head.prepend(m);
+      return m;
+    }});
+    this.icones = new Map();
+    let trocas = 0;
+    const icones = () => {{
+      for (const rel of ['icon', 'apple-touch-icon']) if (!document.head.querySelector(`link[rel="${{rel}}"]`)) {{
+        const l = document.createElement('link');
+        l.rel = rel; l.href = ICONE;
+        document.head.appendChild(l);
+        this.icones.set(l, null);
+      }}
+      for (const l of document.head.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]')) if (l.href !== ICONE && trocas++ < 40) {{
+        if (!this.icones.has(l)) this.icones.set(l, [l.getAttribute('href'), l.getAttribute('type')]);
+        l.type = 'image/png';
+        l.href = ICONE;
+      }}
+    }};
+    icones();
+    this.vigiaIcone = new MutationObserver(icones);
+    this.vigiaIcone.observe(document.head, {{ childList: true, subtree: true, attributes: true, attributeFilter: ['href'] }});
     // Links internos (#...) nao passam pelo Wix; os externos abrem em outra aba.
     raiz.addEventListener('click', e => {{
       const a = e.target.closest('a[href]');
@@ -83,6 +111,13 @@ class AvancoApp extends HTMLElement {{
     this.caixa.remove();
     this.fontes.remove();
     this.caixa = null;
+    this.vigiaIcone.disconnect();
+    this.nomes.forEach(m => m.remove());
+    this.icones.forEach((v, l) => {{
+      if (!v) return l.remove();
+      l.setAttribute('href', v[0]);
+      if (v[1]) l.type = v[1]; else l.removeAttribute('type');
+    }});
     document.documentElement.style.overflow = this.rolagem;
     if (this.vigia) {{
       this.vigia.disconnect();
