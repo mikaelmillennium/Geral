@@ -1,7 +1,7 @@
 """Junta site/ em um arquivo so, para a pagina /avanco-app do Wix.
 Uso: python3 ferramentas/empacotar.py
 Le wix/imagens-wix.json (nome da imagem -> endereco no Wix), se existir.
-Gera wix/public/avanco-app.js."""
+Gera wix/public/avanco-app.js e, com wix/bruna.json, wix/public/avanco-bruna.js (mesmo app, outro plano)."""
 import base64, json, pathlib, re
 R = pathlib.Path(__file__).resolve().parent.parent
 S = R / 'site'
@@ -31,8 +31,9 @@ css = ':host{all:initial;background:#F4F1EA!important;position:fixed!important;i
 corpo = re.search(r'<body>(.*?)<noscript>', le('index.html'), re.S)[1]
 corpo = re.sub(r'src="(img/[^"]+)"', lambda m: f'src="{uri(m[1])}"', corpo)
 j = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':')).replace(chr(0x2028), '').replace(chr(0x2029), '')
-js = f"""// Avanço 2027. Gerado por ferramentas/empacotar.py; não edite à mão.
-// No Wix: Public > custom-elements > avanco-app.js, tag "avanco-app".
+def gerar(tag, config, corpo, css):
+    js = f"""// Avanço 2027. Gerado por ferramentas/empacotar.py; não edite à mão.
+// No Wix: Public > custom-elements > {tag}.js, tag "{tag}".
 const FONTES = {j(fontes)};
 const ESTILO = {j(css)};
 const CORPO = {j(corpo)};
@@ -126,7 +127,25 @@ class AvancoApp extends HTMLElement {{
     }}
   }}
 }}
-if (!customElements.get('avanco-app')) customElements.define('avanco-app', AvancoApp);
+if (!customElements.get('{tag}')) customElements.define('{tag}', AvancoApp);
 """
-(R / 'wix/public/avanco-app.js').write_text(js, encoding='utf-8')
-print(len(js.encode()) // 1024, 'KB;', len(dados['imagens']), 'curiosidades;', len(arquivos) - 1, 'imagens')
+    (R / f'wix/public/{tag}.js').write_text(js, encoding='utf-8')
+    print(tag, len(js.encode()) // 1024, 'KB;', len(config['dados']['imagens']), 'curiosidades;', len(arquivos) - 1, 'imagens')
+
+
+gerar('avanco-app', config, corpo, css)
+
+# App da Bruna: tudo igual, com o plano dela, uma frase na abertura e os dados guardados a parte.
+b = R / 'wix/bruna.json'
+if b.exists():
+    b = json.loads(b.read_text())
+    lema = '<p class="lema">A Bíblia inteira em um ano</p>'
+    assert corpo.count(lema) == 1
+    gerar('avanco-bruna', {
+        **config,
+        'chave': 'avanco2027-bruna',
+        'copia': 'avanco-2027-bruna',
+        'credito': '<p>Ordem das leituras: Falei com Amor (Gábi), <a class="vers" href="https://www.faleicomamor.com.br" rel="noopener">faleicomamor.com.br</a>.</p>',
+        'dados': {**dados, 'plano': b['plano'], 'lugares': b['lugares'], 'imagens': dados['imagens'] + b['extras']},
+    }, corpo.replace(lema, '<p class="frase">A melhor mulher,<br>esposa e mãe</p>' + lema.replace('lema', 'lema menor')),
+        css + '#intro{grid-template-rows:1fr auto auto auto auto}.frase{position:relative;text-align:center;font-weight:800;font-style:italic;font-size:clamp(27px,7.6vw,38px);line-height:1.12;letter-spacing:-.02em}.lema.menor{font-size:16px;margin-top:-8px}@media(max-height:480px){.frase{font-size:20px}}')

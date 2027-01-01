@@ -14,7 +14,7 @@ const $=(s,p=RAIZ)=>p.querySelector(s),$$=(s,p=RAIZ)=>[...p.querySelectorAll(s)]
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const SEM=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
-const tela=$('#tela'),CHAVE='avanco2027';
+const tela=$('#tela'),CHAVE=CONFIG.chave||'avanco2027';
 const arq=n=>CONFIG.arquivos?.[n]||n;
 let P,IMG,LUG,MAPA,NOME={},CAPS={},mesVisto=null,vez=0;
 
@@ -41,7 +41,9 @@ const data=s=>{const[a,m,d]=s.split('-').map(Number);return new Date(a,m-1,d)};
 const porExtenso=s=>{const d=data(s);return`${SEM[d.getDay()]}, ${d.getDate()===1?'1º':d.getDate()} de ${MES[d.getMonth()]}`};
 const indice=s=>P.dias.findIndex(d=>d[0]===s);
 const trecho=([b,a,z])=>`${NOME[b]}${CAPS[b]===1?'':' '+(a===z?a:a+(z===a+1?' e ':' a ')+z)}`;
-const leitura=d=>d[1].map(trecho).join(', ');
+const leitura=d=>d[1].map(trecho).join(', ')||d[2];
+// Quantos dias têm leitura: o último dia do plano da Bruna não tem.
+const total=()=>P.dias.filter(d=>d[1].length).length;
 // Ícones: Lucide (licença ISC); mãos em oração: Material Design Icons (Apache 2.0).
 const TRACO={frente:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',nuvem:'<path d="M12 13v8"/><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="m8 17 4-4 4 4"/>',seta:'<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />',livro:'<path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />',ideia:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" />',lugar:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" />',lapis:'<path d="M13 21h8" /><path d="m15 5 4 4" /><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />',aspas:'<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" /><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" />'};
 const icone=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${TRACO[n]}</svg>`,seta=icone('seta');
@@ -60,7 +62,7 @@ function disco(feitos,agora){
   return s;
 }
 const aneis='<g fill="none" stroke="#294A66" stroke-width="1.5"><path d="M-128 -74A148 148 0 0 1 128 -74"/><path d="M128 74A148 148 0 0 1 -128 74"/></g>';
-const feitos=()=>new Set(P.dias.flatMap((d,i)=>E.lidos[d[0]]?[i]:[]));
+const feitos=()=>new Set(P.dias.flatMap((d,i)=>E.lidos[d[0]]&&d[1].length?[i]:[]));
 
 /* ---------- mapa do dia ---------- */
 function mapa(ks){
@@ -126,11 +128,11 @@ const ligarNuvens=()=>$$('[data-nuvem]').forEach(b=>b.onclick=()=>guardarCopia(b
 function telaDia(s,ehHoje){
   const i=indice(s),d=P.dias[i],lido=!!E.lidos[s],n=feitos().size,titulo=leitura(d);
   const figs=figurasDoDia(d),m=mapa(LUG.dias[i]||[]);
-  const h=hoje(),atras=ehHoje?P.dias.filter(x=>x[0]<s&&!E.lidos[x[0]]):[];
+  const h=hoje(),atras=ehHoje?P.dias.filter(x=>x[0]<s&&x[1].length&&!E.lidos[x[0]]):[];
   tela.innerHTML=topo(`<p class="data">${ehHoje?'Hoje, ':''}${porExtenso(s)}</p>
     <h1${titulo.length>24?' class="curto"':''}>${esc(titulo)}</h1>
-    <div class="acoes"><a class="botao" href="#ler/${s}/0">Ler ${ehHoje?'agora':'este dia'}</a><button class="botao linha" id="lido" aria-pressed="${lido}">${lido?'Lido ✓':'Marcar como lido'}</button></div>
-    <p class="conta" id="conta">${n} de 365 dias lidos</p>`,i)+
+    ${d[1].length?`<div class="acoes"><a class="botao" href="#ler/${s}/0">Ler ${ehHoje?'agora':'este dia'}</a><button class="botao linha" id="lido" aria-pressed="${lido}">${lido?'Lido ✓':'Marcar como lido'}</button></div>`:''}
+    <p class="conta" id="conta">${n} de ${total()} dias lidos</p>`,i)+
   `<div class="largo">
     ${atras.length&&n?`<section class="secao"><div class="aviso"><p>${atras.length===1?'Ficou 1 dia':`Ficaram ${atras.length} dias`} para trás. Leia hoje normalmente e recupere quando puder.</p><a href="#dia/${atras[0][0]}">Abrir ${esc(leitura(atras[0]))}</a></div></section>`:''}
     ${blocoVersiculo()}
@@ -141,7 +143,7 @@ function telaDia(s,ehHoje){
     <section class="secao">${secao('lapis','<label for="nota">O que Deus falou com você?</label>')}<textarea id="nota" placeholder="Escreva aqui. Fica só neste aparelho.">${esc(E.notas[s]||'')}</textarea><div class="salvar"><button class="botao" id="salvar">Salvar</button><p class="salvo" id="salvo" role="status"></p></div>
     <div id="copias" hidden><p>Quer guardar uma cópia fora do aparelho? Ela leva seus dias lidos e todas as anotações.</p>${NUVENS}<p class="salvo" id="msg" role="status"></p></div></section>
   </div>`;
-  $('#lido').onclick=()=>{if(E.lidos[s])delete E.lidos[s];else E.lidos[s]=1;salvar();const y=ROLO.scrollTop;telaDia(s,ehHoje);ROLO.scrollTo(0,y);$('#lido').focus({preventScroll:true})};
+  if($('#lido'))$('#lido').onclick=()=>{if(E.lidos[s])delete E.lidos[s];else E.lidos[s]=1;salvar();const y=ROLO.scrollTop;telaDia(s,ehHoje);ROLO.scrollTo(0,y);$('#lido').focus({preventScroll:true})};
   versiculo(s);ligarCarrossel();
   // A nota já se salva enquanto a pessoa escreve; o botão confirma e oferece a cópia fora do aparelho.
   let t;const guardaNota=()=>{const v=$('#nota').value;if(v.trim())E.notas[s]=v;else delete E.notas[s];return salvar()},diz=ok=>{const p=$('#salvo');if(p)p.textContent=ok?'Salvo neste aparelho.':'Não foi possível salvar neste aparelho.'};
@@ -154,15 +156,15 @@ function telaHoje(){
   const antes=h<P.dias[0][0],n=feitos().size;
   if(antes){
     const f=Math.round((data(P.dias[0][0])-data(h))/864e5);
-    tela.innerHTML=topo(`<p class="data">${f===1?'Começa amanhã':`Faltam ${f} dias`}</p><h1>1º de janeiro de 2027</h1><p class="quando">São 365 leituras, de Gênesis a Apocalipse, na ordem em que tudo aconteceu.</p><div class="acoes"><a class="botao" href="#dia/${P.dias[0][0]}">Ver o primeiro dia</a></div>`)+
+    tela.innerHTML=topo(`<p class="data">${f===1?'Começa amanhã':`Faltam ${f} dias`}</p><h1>1º de janeiro de 2027</h1><p class="quando">São ${total()} leituras${CONFIG.chave?', com a Bíblia inteira no ano':', de Gênesis a Apocalipse, na ordem em que tudo aconteceu'}.</p><div class="acoes"><a class="botao" href="#dia/${P.dias[0][0]}">Ver o primeiro dia</a></div>`)+
     `<div class="largo"><section class="secao"><h2>Como usar</h2><p>Separe 15 minutos por dia. Leia em espírito de oração, marque o dia como lido e ore pelo motivo do mês.</p></section></div>`;
-  }else tela.innerHTML=topo(`<p class="data">O plano de 2027 terminou</p><h1>${n===365?'Você leu a Bíblia inteira':'Siga avançando'}</h1><p class="quando">${n===365?'Foram 365 dias. "Prossigo para o alvo." Filipenses 3.14':`Você leu ${n} de 365 dias. As leituras continuam aqui para você terminar.`}</p><div class="acoes"><a class="botao" href="#plano">Abrir o plano</a></div>`);
+  }else tela.innerHTML=topo(`<p class="data">O plano de 2027 terminou</p><h1>${n===total()?'Você leu a Bíblia inteira':'Siga avançando'}</h1><p class="quando">${n===total()?`Foram ${total()} dias. "Prossigo para o alvo." Filipenses 3.14`:`Você leu ${n} de ${total()} dias. As leituras continuam aqui para você terminar.`}</p><div class="acoes"><a class="botao" href="#plano">Abrir o plano</a></div>`);
 }
 
 // No celular abre a tela de compartilhar do aparelho; no computador baixa o arquivo.
 // É .txt porque o Chrome não deixa compartilhar .json.
 async function guardarCopia(onde){
-  const nome=`avanco-2027-${hoje()}.txt`,texto=JSON.stringify({...E,copia:undefined}),n=feitos().size;
+  const nome=`${CONFIG.copia||'avanco-2027'}-${hoje()}.txt`,texto=JSON.stringify({...E,copia:undefined,plano:CHAVE}),n=feitos().size;
   const diz=x=>{const m=$('#msg');if(m)m.textContent=x},feito=x=>{E.copia=Math.max(1,n);salvar();diz(x)};
   const f=new File([texto],nome,{type:'text/plain'});
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){
@@ -177,9 +179,9 @@ function telaPlano(){
   const h=hoje(),n=feitos().size;
   if(mesVisto===null)mesVisto=h.startsWith('2027')?+h.slice(5,7)-1:0;
   const dias=P.dias.filter(d=>+d[0].slice(5,7)-1===mesVisto),notas=P.dias.filter(d=>E.notas[d[0]]);
-  tela.innerHTML=`<div class="largo"><header class="titulo"><h1>Plano</h1><p id="total">${n} de 365 dias lidos</p></header>
+  tela.innerHTML=`<div class="largo"><header class="titulo"><h1>Plano</h1><p id="total">${n} de ${total()} dias lidos</p></header>
   <div class="meses" role="group" aria-label="Mês">${MES.map((m,i)=>`<button data-mes="${i}" aria-pressed="${i===mesVisto}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>
-  <ul class="dias">${dias.map(d=>`<li><a href="#dia/${d[0]}"><span${d[0]===h?' class="agora"':''}>${d[0]===h?'Hoje':SEM[data(d[0]).getDay()].slice(0,3)+' '+ +d[0].slice(8)}</span><b>${esc(leitura(d))}</b></a><button class="marca-dia" data-dia="${d[0]}" aria-pressed="${!!E.lidos[d[0]]}" aria-label="Lido: ${esc(leitura(d))}"><i></i></button></li>`).join('')}</ul>
+  <ul class="dias">${dias.map(d=>`<li><a href="#dia/${d[0]}"><span${d[0]===h?' class="agora"':''}>${d[0]===h?'Hoje':SEM[data(d[0]).getDay()].slice(0,3)+' '+ +d[0].slice(8)}</span><b>${esc(leitura(d))}</b></a>${d[1].length?`<button class="marca-dia" data-dia="${d[0]}" aria-pressed="${!!E.lidos[d[0]]}" aria-label="Lido: ${esc(leitura(d))}"><i></i></button>`:''}</li>`).join('')}</ul>
   <section class="secao"><h2>Minhas anotações</h2>${notas.length?notas.map(d=>`<div class="nota"><a href="#dia/${d[0]}">${+d[0].slice(8)} de ${MES[+d[0].slice(5,7)-1]}, ${esc(leitura(d))}</a>${esc(E.notas[d[0]])}</div>`).join(''):'<p>O que você escrever em cada dia aparece aqui.</p>'}</section>
   <section class="secao" id="guardar">${secao('nuvem','Salvar minha evolução')}<p>Seus dias lidos e anotações ficam só neste aparelho. Salve uma cópia para não perder nada se trocar de celular.</p>
   ${NUVENS}
@@ -187,15 +189,15 @@ function telaPlano(){
   <section class="secao"><a class="vers" href="#sobre">Créditos do app</a></section></div>`;
   const faixa=$('.meses'),at=$('[aria-pressed=true]',faixa);faixa.scrollLeft=at.offsetLeft-faixa.offsetLeft-20;
   $$('[data-mes]').forEach(b=>b.onclick=()=>{mesVisto=+b.dataset.mes;telaPlano();$(`[data-mes="${mesVisto}"]`).focus({preventScroll:true})});
-  $$('[data-dia]').forEach(b=>b.onclick=()=>{const s=b.dataset.dia;if(E.lidos[s])delete E.lidos[s];else E.lidos[s]=1;salvar();b.setAttribute('aria-pressed',!!E.lidos[s]);$('#total').textContent=`${feitos().size} de 365 dias lidos`});
+  $$('[data-dia]').forEach(b=>b.onclick=()=>{const s=b.dataset.dia;if(E.lidos[s])delete E.lidos[s];else E.lidos[s]=1;salvar();b.setAttribute('aria-pressed',!!E.lidos[s]);$('#total').textContent=`${feitos().size} de ${total()} dias lidos`});
   ligarNuvens();
   $('#abrir').onclick=()=>$('#arquivo').click();
   $('#arquivo').onchange=async e=>{
-    try{const o=JSON.parse(await e.target.files[0].text());if(!o||typeof o.lidos!=='object'||typeof o.notas!=='object')throw 0;
+    try{const o=JSON.parse(await e.target.files[0].text());if(!o||typeof o.lidos!=='object'||typeof o.notas!=='object'||(o.plano||'avanco2027')!==CHAVE)throw 0;
       const n=limpar(o);Object.assign(E.lidos,n.lidos);
       for(const k in n.notas)E.notas[k]=E.notas[k]&&E.notas[k]!==n.notas[k]&&!E.notas[k].includes(n.notas[k])?E.notas[k]+'\n\n'+n.notas[k]:E.notas[k]?.includes(n.notas[k])?E.notas[k]:n.notas[k];
       E.copia=Math.max(1,feitos().size);salvar();telaPlano();$('#msg').textContent='Pronto. A cópia foi somada ao que já estava aqui.';
-    }catch{$('#msg').textContent='Este arquivo não é uma cópia do Avanço 2027.'}
+    }catch{$('#msg').textContent='Este arquivo não é uma cópia deste app.'}
   };
 }
 
@@ -206,7 +208,7 @@ function telaLivros(b){
 }
 function telaSobre(){
   const u={};for(const f of IMG)if(f.f&&!u[f.f])u[f.f]=f;
-  tela.innerHTML=`<div class="largo"><header class="titulo"><a class="vers voltar" href="#plano">${seta}Voltar ao plano</a><h1>Créditos</h1></header><section class="secao"><h2>Idealização e criação</h2><p><strong>Israel Danon</strong>, para a Igreja de Nova Vida da Tijuca.</p></section><section class="secao"><h2>Textos, ícones e mapas</h2><p>Textos NAA e NVT fornecidos por <a class="vers" href="https://api.bible" rel="noopener">API.Bible</a>.${CONFIG.semReserva?'':' Quando não há conexão com eles, o app usa a Bíblia Livre, de Diego Santos, Mario Sérgio e Marco Teles, 2018, licença <a class="vers" href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 BR</a>.'}</p><p>Ícones: Lucide (ISC) e Material Design Icons (Apache 2.0).</p><p>Mapas: lugares por <a class="vers" href="https://www.openbible.info/geo/">OpenBible.info</a> (CC BY 4.0), contornos por Natural Earth.</p></section><section class="secao"><h2>Imagens</h2>${Object.values(u).map(f=>`<p class="credito"><a class="vers" href="${esc(f.p)}" rel="noopener">${esc(f.t)}</a>: ${esc(f.a||'autor não informado')}, ${esc(f.l)}. Reduzida.</p>`).join('')}</section></div>`;
+  tela.innerHTML=`<div class="largo"><header class="titulo"><a class="vers voltar" href="#plano">${seta}Voltar ao plano</a><h1>Créditos</h1></header><section class="secao"><h2>Idealização e criação</h2><p><strong>Israel Danon</strong>, para a Igreja de Nova Vida da Tijuca.</p>${CONFIG.credito||''}</section><section class="secao"><h2>Textos, ícones e mapas</h2><p>Textos NAA e NVT fornecidos por <a class="vers" href="https://api.bible" rel="noopener">API.Bible</a>.${CONFIG.semReserva?'':' Quando não há conexão com eles, o app usa a Bíblia Livre, de Diego Santos, Mario Sérgio e Marco Teles, 2018, licença <a class="vers" href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 BR</a>.'}</p><p>Ícones: Lucide (ISC) e Material Design Icons (Apache 2.0).</p><p>Mapas: lugares por <a class="vers" href="https://www.openbible.info/geo/">OpenBible.info</a> (CC BY 4.0), contornos por Natural Earth.</p></section><section class="secao"><h2>Imagens</h2>${Object.values(u).map(f=>`<p class="credito"><a class="vers" href="${esc(f.p)}" rel="noopener">${esc(f.t)}</a>: ${esc(f.a||'autor não informado')}, ${esc(f.l)}. Reduzida.</p>`).join('')}</section></div>`;
 }
 
 /* ---------- versículo do dia ---------- */
@@ -313,7 +315,7 @@ function rota(){
       }
     }
   }
-  else if(r==='ler'&&indice(a)>=0){
+  else if(r==='ler'&&P.dias[indice(a)]?.[1].length){
     const l=capitulos(P.dias[indice(a)]),i=Math.min(l.length-1,Math.max(0,parseInt(b)||0)),d=l[i+1];
     telaTexto(...l[i],{volta:a===hoje()?'#hoje':`#dia/${a}`,antes:i&&`#ler/${a}/${i-1}`,depois:d&&`#ler/${a}/${i+1}`,rotulo:d&&`Ler ${NOME[d[0]]}${CAPS[d[0]]===1?'':' '+d[1]}`,fim:d?null:a});
   }
