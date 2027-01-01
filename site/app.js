@@ -89,13 +89,13 @@ const figura=f=>`<figure class="fig${f.f?'':' so'}">${f.f?`<button data-zoom="${
 const figurasDe=(b,c)=>IMG.filter(f=>f.b===b&&f.c===c);
 // Com mais de uma curiosidade vira carrossel: setas, contador e deslizar com o dedo.
 const carrossel=(titulo,fs)=>fs.length<2?`<section class="secao">${secao('ideia',titulo)}${fs.map(figura).join('')}</section>`
-  :`<section class="secao carrossel" role="group" aria-label="${titulo}"><div class="car-topo">${secao('ideia',titulo)}<div class="car-setas"><button data-passo="-1" aria-label="Curiosidade anterior">${seta}</button><span aria-live="polite">1 de ${fs.length}</span><button data-passo="1" aria-label="Próxima curiosidade">${icone('frente')}</button></div></div><div class="faixa">${fs.map(figura).join('')}</div></section>`;
+  :`<section class="secao carrossel" role="group" aria-label="${titulo}">${secao('ideia',titulo)}<div class="palco"><div class="faixa">${fs.map(figura).join('')}</div><button data-passo="-1" aria-label="Curiosidade anterior">${seta}</button><button data-passo="1" aria-label="Próxima curiosidade">${icone('frente')}</button></div><p class="car-conta" aria-live="polite">1 de ${fs.length}</p></section>`;
 function ligarCarrossel(){
   const c=$('.carrossel');if(!c)return;
   const faixa=$('.faixa',c),itens=$$('.fig',faixa),bts=$$('[data-passo]',c),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
   let i=0,t;
   const passo=()=>itens[1].offsetLeft-itens[0].offsetLeft;
-  const altura=()=>{faixa.style.height=itens[i].offsetHeight+'px'};
+  const altura=()=>{const x=itens[i],meio=($('img',x)||x).offsetHeight/2;faixa.style.height=x.offsetHeight+'px';faixa.parentNode.style.setProperty('--meio',meio+'px')};
   const marcar=()=>{$('[aria-live]',c).textContent=`${i+1} de ${itens.length}`;bts[0].setAttribute('aria-disabled',i===0);bts[1].setAttribute('aria-disabled',i===itens.length-1);altura()};
   bts.forEach(b=>b.onclick=()=>{const n=Math.min(itens.length-1,Math.max(0,i+ +b.dataset.passo));if(n===i)return;i=n;marcar();faixa.scrollTo({left:n*passo(),behavior:calmo?'auto':'smooth'})});
   // Ao deslizar com o dedo, espera a rolagem parar para trocar o contador e a altura.
