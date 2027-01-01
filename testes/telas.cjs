@@ -28,7 +28,7 @@ const s=http.createServer((q,r)=>{const f=path.join(R,decodeURIComponent(q.url.s
   await p.click('[data-v=NVT]');await p.waitForFunction(()=>/simulado NVT/.test(document.querySelector('#corpo').textContent));assert.equal(p.fums.length,2);
   while(!(await p.locator('#fim').count())){const h=await H1(p);await p.locator('.passos a').last().click();await p.waitForFunction(h=>document.querySelector('#tela h1').textContent!==h&&document.querySelector('#corpo sup'),h)}
   await p.click('#fim');await p.waitForSelector('#conta');assert.equal(await H1(p),t0);assert.match(await p.textContent('#conta'),/^1 de/);
-  await p.fill('#nota','Nota <img src=x onerror=alert(1)>');await p.reload();await p.waitForSelector('#nota',{state:'attached'});assert.equal(await p.textContent('#comecar'),'Continuar');await p.clock.runFor(4500);assert(await p.isHidden('#intro'));
+  await p.fill('#nota','Nota <img src=x onerror=alert(1)>');assert(await p.isHidden('#copias'));await p.click('#salvar');assert.equal(await p.textContent('#salvo'),'Salvo neste aparelho.');{const[d]=await Promise.all([p.waitForEvent('download'),p.click('#copias [data-nuvem=icloud]')]);assert.match(fs.readFileSync(await d.path(),'utf8'),/onerror/);assert.match(await p.textContent('#msg'),/iCloud Drive/)}await p.reload();await p.waitForSelector('#nota',{state:'attached'});assert.equal(await p.textContent('#comecar'),'Continuar');await p.clock.runFor(4500);assert(await p.isHidden('#intro'));
   assert.match(await p.inputValue('#nota'),/onerror/);
   await p.click('#abas >> text=Plano');assert.equal(await p.locator('.nota img').count(),0);await tirar(p,'plano');await semRolagem(p,'plano');
   await p.locator('[data-dia]').first().click();assert.match(await p.textContent('#total'),/^2 de/);

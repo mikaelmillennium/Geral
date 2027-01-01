@@ -111,6 +111,9 @@ function figurasDoDia(d){
 /* ---------- telas ---------- */
 const topo=(dentro,i=-1)=>`<header class="topo"><svg class="disco" viewBox="-200 -200 400 400" aria-hidden="true">${aneis}${disco(feitos(),i)}</svg><div class="largo"><img class="marca" src="${arq('img/avanco.webp')}" width="560" height="121" alt="Avanço">${dentro}</div></header>`;
 
+const NUVENS=`<ul class="nuvens"><li><button class="botao" data-nuvem="icloud">Salvar no iCloud</button><p>Toque em "Salvar em Arquivos" e escolha "iCloud Drive".</p></li><li><button class="botao" data-nuvem="drive">Salvar no Google Drive</button><p>Toque em "Drive" na lista de aplicativos.</p></li></ul>`;
+const ligarNuvens=()=>$$('[data-nuvem]').forEach(b=>b.onclick=()=>guardarCopia(b.dataset.nuvem));
+
 function telaDia(s,ehHoje){
   const i=indice(s),d=P.dias[i],lido=!!E.lidos[s],n=feitos().size,titulo=leitura(d);
   const figs=figurasDoDia(d),m=mapa(LUG.dias[i]||[]);
@@ -126,11 +129,15 @@ function telaDia(s,ehHoje){
     ${figs.length?carrossel(`${figs.length>1?'Curiosidades':'Curiosidade'} do dia`,figs):''}
     ${m?`<section class="secao">${secao('lugar','Onde aconteceu')}${m}</section>`:''}
     <section class="secao"><div class="ora"><svg class="ora-anel" viewBox="-200 -200 400 400" aria-hidden="true">${aneis}${disco(new Set(),-1)}</svg><div class="ora-ico">${MAOS}</div><div><h2>Ore em ${MES[+s.slice(5,7)-1]}</h2><p>${esc(P.oracao[+s.slice(5,7)-1])}</p></div></div></section>
-    <section class="secao">${secao('lapis','<label for="nota">O que Deus falou com você?</label>')}<textarea id="nota" placeholder="Escreva aqui. Fica só neste aparelho.">${esc(E.notas[s]||'')}</textarea><p class="salvo" id="salvo" role="status"></p></section>
+    <section class="secao">${secao('lapis','<label for="nota">O que Deus falou com você?</label>')}<textarea id="nota" placeholder="Escreva aqui. Fica só neste aparelho.">${esc(E.notas[s]||'')}</textarea><div class="salvar"><button class="botao" id="salvar">Salvar</button><p class="salvo" id="salvo" role="status"></p></div>
+    <div id="copias" hidden><p>Quer guardar uma cópia fora do aparelho? Ela leva seus dias lidos e todas as anotações.</p>${NUVENS}<p class="salvo" id="msg" role="status"></p></div></section>
   </div>`;
   $('#lido').onclick=()=>{if(E.lidos[s])delete E.lidos[s];else E.lidos[s]=1;salvar();const y=ROLO.scrollTop;telaDia(s,ehHoje);ROLO.scrollTo(0,y);$('#lido').focus({preventScroll:true})};
   versiculo(s);ligarCarrossel();
-  let t;$('#nota').oninput=e=>{const v=e.target.value;if(v.trim())E.notas[s]=v;else delete E.notas[s];const ok=salvar();clearTimeout(t);t=setTimeout(()=>{const p=$('#salvo');if(p)p.textContent=ok?'Salvo':'Não foi possível salvar neste aparelho.'},400)};
+  // A nota já se salva enquanto a pessoa escreve; o botão confirma e oferece a cópia fora do aparelho.
+  let t;const guardaNota=()=>{const v=$('#nota').value;if(v.trim())E.notas[s]=v;else delete E.notas[s];return salvar()},diz=ok=>{const p=$('#salvo');if(p)p.textContent=ok?'Salvo neste aparelho.':'Não foi possível salvar neste aparelho.'};
+  $('#nota').oninput=()=>{const ok=guardaNota();clearTimeout(t);t=setTimeout(()=>diz(ok),400)};
+  $('#salvar').onclick=()=>{clearTimeout(t);diz(guardaNota());$('#copias').hidden=false};ligarNuvens();
 }
 function telaHoje(){
   const h=hoje();
@@ -166,13 +173,13 @@ function telaPlano(){
   <ul class="dias">${dias.map(d=>`<li><a href="#dia/${d[0]}"><span${d[0]===h?' class="agora"':''}>${d[0]===h?'Hoje':SEM[data(d[0]).getDay()].slice(0,3)+' '+ +d[0].slice(8)}</span><b>${esc(leitura(d))}</b></a><button class="marca-dia" data-dia="${d[0]}" aria-pressed="${!!E.lidos[d[0]]}" aria-label="Lido: ${esc(leitura(d))}"><i></i></button></li>`).join('')}</ul>
   <section class="secao"><h2>Minhas anotações</h2>${notas.length?notas.map(d=>`<div class="nota"><a href="#dia/${d[0]}">${+d[0].slice(8)} de ${MES[+d[0].slice(5,7)-1]}, ${esc(leitura(d))}</a>${esc(E.notas[d[0]])}</div>`).join(''):'<p>O que você escrever em cada dia aparece aqui.</p>'}</section>
   <section class="secao" id="guardar">${secao('nuvem','Salvar minha evolução')}<p>Seus dias lidos e anotações ficam só neste aparelho. Salve uma cópia para não perder nada se trocar de celular.</p>
-  <ul class="nuvens"><li><button class="botao" data-nuvem="icloud">Salvar no iCloud</button><p>Toque em "Salvar em Arquivos" e escolha "iCloud Drive".</p></li><li><button class="botao" data-nuvem="drive">Salvar no Google Drive</button><p>Toque em "Drive" na lista de aplicativos.</p></li></ul>
+  ${NUVENS}
   <p>Para recuperar, toque abaixo e escolha o arquivo que você salvou.</p><div class="ajustes"><button class="botao linha" id="abrir">Recuperar cópia</button><input type="file" id="arquivo" accept="text/plain,application/json,.txt,.json" hidden></div><p class="salvo" id="msg" role="status"></p></section>
   <section class="secao"><a class="vers" href="#sobre">Créditos das imagens, mapas e textos</a></section></div>`;
   const faixa=$('.meses'),at=$('[aria-pressed=true]',faixa);faixa.scrollLeft=at.offsetLeft-faixa.offsetLeft-20;
   $$('[data-mes]').forEach(b=>b.onclick=()=>{mesVisto=+b.dataset.mes;telaPlano();$(`[data-mes="${mesVisto}"]`).focus({preventScroll:true})});
   $$('[data-dia]').forEach(b=>b.onclick=()=>{const s=b.dataset.dia;if(E.lidos[s])delete E.lidos[s];else E.lidos[s]=1;salvar();b.setAttribute('aria-pressed',!!E.lidos[s]);$('#total').textContent=`${feitos().size} de 365 dias lidos`});
-  $$('[data-nuvem]').forEach(b=>b.onclick=()=>guardarCopia(b.dataset.nuvem));
+  ligarNuvens();
   $('#abrir').onclick=()=>$('#arquivo').click();
   $('#arquivo').onchange=async e=>{
     try{const o=JSON.parse(await e.target.files[0].text());if(!o||typeof o.lidos!=='object'||typeof o.notas!=='object')throw 0;
