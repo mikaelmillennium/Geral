@@ -39,6 +39,7 @@ const total=()=>P.dias.filter(d=>d[1].length).length;
 const TRACO={frente:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',nuvem:'<path d="M12 13v8"/><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="m8 17 4-4 4 4"/>',anterior:'<path d="m15 4-8 8 8 8"/>',proximo:'<path d="m9 4 8 8-8 8"/>',seta:'<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />',livro:'<path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />',ideia:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" />',lugar:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" />',lapis:'<path d="M13 21h8" /><path d="m15 5 4 4" /><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />',aspas:'<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" /><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" />'};
 const icone=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${TRACO[n]}</svg>`,seta=icone('seta');
 const MAOS='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.43 9.67C11.47 9.78 11.5 9.88 11.5 10V15.22C11.5 15.72 11.31 16.2 10.97 16.57L8.18 19.62L4.78 16.22L6 15L8.8 2.86C8.92 2.36 9.37 2 9.89 2C10.5 2 11 2.5 11 3.11V8.07C10.84 8.03 10.67 8 10.5 8C9.4 8 8.5 8.9 8.5 10V13C8.5 13.28 8.72 13.5 9 13.5S9.5 13.28 9.5 13V10C9.5 9.45 9.95 9 10.5 9C10.69 9 10.85 9.07 11 9.16C11.12 9.23 11.21 9.32 11.3 9.42C11.33 9.46 11.36 9.5 11.38 9.55C11.4 9.59 11.42 9.63 11.43 9.67M2 19L6 22L7.17 20.73L3.72 17.28L2 19M18 15L15.2 2.86C15.08 2.36 14.63 2 14.11 2C13.5 2 13 2.5 13 3.11V8.07C13.16 8.03 13.33 8 13.5 8C14.6 8 15.5 8.9 15.5 10V13C15.5 13.28 15.28 13.5 15 13.5S14.5 13.28 14.5 13V10C14.5 9.45 14.05 9 13.5 9C13.31 9 13.15 9.07 13 9.16C12.88 9.23 12.79 9.32 12.71 9.42C12.68 9.46 12.64 9.5 12.62 9.55C12.6 9.59 12.58 9.63 12.57 9.67C12.53 9.78 12.5 9.88 12.5 10V15.22C12.5 15.72 12.69 16.2 13.03 16.57L15.82 19.62L19.22 16.22L18 15M20.28 17.28L16.83 20.73L18 22L22 19L20.28 17.28Z"/></svg>';
+const maiusc=s=>s[0].toUpperCase()+s.slice(1);
 const secao=(n,x)=>`<h2 class="com-ico">${icone(n)}<span>${x}</span></h2>`;
 const capitulos=d=>d[1].flatMap(([b,a,z])=>Array.from({length:z-a+1},(_,i)=>[b,a+i]));
 const lista=v=>v.length<2?v.join(''):v.slice(0,-1).join(', ')+' e '+v.at(-1);
@@ -123,10 +124,10 @@ function telaDia(s,ehHoje){
   const i=indice(s),d=P.dias[i],lido=!!E.lidos[s],n=feitos().size,titulo=leitura(d);
   const figs=figurasDoDia(d),m=mapa(LUG.dias[i]||[]);
   const h=hoje(),atras=ehHoje?P.dias.filter(x=>x[0]<s&&x[1].length&&!E.lidos[x[0]]):[];
-  tela.innerHTML=topo(`<p class="data">${ehHoje?'Hoje, ':''}${porExtenso(s)}</p>
+  tela.innerHTML=topo(`<p class="data meio">${ehHoje?'Hoje, '+porExtenso(s):maiusc(porExtenso(s))}</p>
     <div class="dias-nav">${passoDia(i-1,'anterior','Dia anterior')}<h1${titulo.length>24?' class="curto"':''}>${esc(titulo)}</h1>${passoDia(i+1,'proximo','Próximo dia')}</div>
-    ${d[1].length?`<div class="acoes"><a class="botao" href="#ler/${s}/0">Ler ${ehHoje?'agora':'este dia'}</a><button class="botao linha" id="lido" aria-pressed="${lido}">${lido?'Lido ✓':'Marcar como lido'}</button></div>`:''}
-    <p class="conta" id="conta">${n} de ${total()} dias lidos</p>`,i)+
+    ${d[1].length?`<div class="acoes"><a class="botao${lido?' linha':''}" id="ler" href="#ler/${s}/0">${lido?'Ler de novo':'Ler'}</a><button class="botao linha" id="lido" aria-pressed="${lido}">${lido?'Lido ✓':'Marcar como lido'}</button></div>`:''}
+    <p class="conta meio" id="conta">${n} de ${total()} dias lidos</p>`,i)+
   `<div class="largo">
     ${atras.length&&n?`<section class="secao"><div class="aviso"><p>${atras.length===1?'Ficou 1 dia':`Ficaram ${atras.length} dias`} para trás. Leia hoje normalmente e recupere quando puder.</p><a href="#dia/${atras[0][0]}">Abrir ${esc(leitura(atras[0]))}</a></div></section>`:''}
     ${blocoVersiculo()}
@@ -134,7 +135,7 @@ function telaDia(s,ehHoje){
     ${figs.length?carrossel(`${figs.length>1?'Curiosidades':'Curiosidade'} do dia`,figs):''}
     ${m?`<section class="secao">${secao('lugar','Onde aconteceu')}${m}</section>`:''}
     <section class="secao"><div class="ora"><svg class="ora-anel" viewBox="-200 -200 400 400" aria-hidden="true">${aneis}${disco(new Set(),-1)}</svg><div class="ora-ico">${MAOS}</div><div><h2>Ore em ${MES[+s.slice(5,7)-1]}</h2><p>${esc(P.oracao[+s.slice(5,7)-1])}</p></div></div></section>
-    <section class="secao">${secao('lapis','<label for="nota">O que Deus falou com você?</label>')}<textarea id="nota" placeholder="Escreva aqui. Fica só neste aparelho.">${esc(E.notas[s]||'')}</textarea><div class="salvar"><button class="botao" id="salvar">Salvar</button><p class="salvo" id="salvo" role="status"></p></div>
+    <section class="secao">${secao('lapis','<label for="nota">O que Deus falou com você?</label>')}<textarea id="nota" placeholder="Escreva aqui. Fica só neste aparelho.">${esc(E.notas[s]||'')}</textarea><div class="salvar"><button class="botao linha" id="salvar">Salvar</button><p class="salvo" id="salvo" role="status"></p></div>
     <div id="copias" hidden><p>Quer guardar uma cópia fora do aparelho? Ela leva seus dias lidos e todas as anotações.</p>${NUVENS}<p class="salvo" id="msg" role="status"></p></div></section>
   </div>`;
   if($('#lido'))$('#lido').onclick=()=>{if(E.lidos[s])delete E.lidos[s];else E.lidos[s]=1;salvar();const y=ROLO.scrollTop;telaDia(s,ehHoje);ROLO.scrollTo(0,y);$('#lido').focus({preventScroll:true})};
@@ -174,7 +175,7 @@ function telaPlano(){
   if(mesVisto===null)mesVisto=h.startsWith('2027')?+h.slice(5,7)-1:0;
   const dias=P.dias.filter(d=>+d[0].slice(5,7)-1===mesVisto),notas=P.dias.filter(d=>E.notas[d[0]]);
   tela.innerHTML=`<div class="largo"><header class="titulo"><h1>Plano</h1><p id="total">${n} de ${total()} dias lidos</p></header>
-  <div class="meses" role="group" aria-label="Mês">${MES.map((m,i)=>`<button data-mes="${i}" aria-pressed="${i===mesVisto}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>
+  <div class="meses-fixo"><div class="meses" role="group" aria-label="Mês">${MES.map((m,i)=>`<button data-mes="${i}" aria-pressed="${i===mesVisto}">${maiusc(m)}</button>`).join('')}</div></div>
   <ul class="dias">${dias.map(d=>`<li><a href="#dia/${d[0]}"><span${d[0]===h?' class="agora"':''}>${d[0]===h?'Hoje':SEM[data(d[0]).getDay()].slice(0,3)+' '+ +d[0].slice(8)}</span><b>${esc(leitura(d))}</b></a>${d[1].length?`<button class="marca-dia" data-dia="${d[0]}" aria-pressed="${!!E.lidos[d[0]]}" aria-label="Lido: ${esc(leitura(d))}"><i></i></button>`:''}</li>`).join('')}</ul>
   <section class="secao"><h2>Minhas anotações</h2>${notas.length?notas.map(d=>`<div class="nota"><a href="#dia/${d[0]}">${+d[0].slice(8)} de ${MES[+d[0].slice(5,7)-1]}, ${esc(leitura(d))}</a>${esc(E.notas[d[0]])}</div>`).join(''):'<p>O que você escrever em cada dia aparece aqui.</p>'}</section>
   <section class="secao" id="guardar">${secao('nuvem','Salvar minha evolução')}<p>Seus dias lidos e anotações ficam só neste aparelho. Salve uma cópia para não perder nada se trocar de celular.</p>
@@ -182,7 +183,7 @@ function telaPlano(){
   <p>Para recuperar, toque abaixo e escolha o arquivo que você salvou.</p><div class="ajustes"><button class="botao linha" id="abrir">Recuperar cópia</button><input type="file" id="arquivo" accept="text/plain,application/json,.txt,.json" hidden></div><p class="salvo" id="msg" role="status"></p></section>
   <section class="secao"><a class="vers" href="#sobre">Créditos do app</a></section></div>`;
   const faixa=$('.meses'),at=$('[aria-pressed=true]',faixa);faixa.scrollLeft=at.offsetLeft-faixa.offsetLeft-20;
-  $$('[data-mes]').forEach(b=>b.onclick=()=>{mesVisto=+b.dataset.mes;telaPlano();$(`[data-mes="${mesVisto}"]`).focus({preventScroll:true})});
+  $$('[data-mes]').forEach(b=>b.onclick=()=>{mesVisto=+b.dataset.mes;telaPlano();ROLO.scrollTo(0,0);$(`[data-mes="${mesVisto}"]`).focus({preventScroll:true})});
   $$('[data-dia]').forEach(b=>b.onclick=()=>{const s=b.dataset.dia;if(E.lidos[s])delete E.lidos[s];else E.lidos[s]=1;salvar();b.setAttribute('aria-pressed',!!E.lidos[s]);$('#total').textContent=`${feitos().size} de ${total()} dias lidos`});
   ligarNuvens();
   $('#abrir').onclick=()=>$('#arquivo').click();
@@ -272,7 +273,7 @@ function fums(t){if(!t)return;new Image().src=`https://fums.api.bible/f3?t=${enc
 async function telaTexto(b,c,o){
   const minha=++vez,titulo=`${NOME[b]}${CAPS[b]===1?'':' '+c}`;
   tela.innerHTML=`<div class="barra"><div class="largo"><a class="volta voltar" href="${o.volta}">${seta}Voltar</a><button data-v="NAA" aria-pressed="${E.versao==='NAA'}">NAA</button><button data-v="NVT" aria-pressed="${E.versao==='NVT'}">NVT</button><button data-l="-2" aria-label="Diminuir letra">A−</button><button data-l="2" aria-label="Aumentar letra">A+</button></div></div>
-  <article class="largo texto" style="--letra:${E.letra}px"><h1>${esc(titulo)}</h1><div id="corpo" aria-live="polite"><p>Abrindo…</p></div></article>
+  <article class="largo texto" style="--letra:${E.letra}px">${o.parte?`<p class="parte">${o.parte}</p>`:''}<h1>${esc(titulo)}</h1><div id="corpo" aria-live="polite"><p>Abrindo…</p></div></article>
   <div class="largo"><div id="figs"></div><div class="passos">${o.antes?`<a class="botao linha" href="${o.antes}">Anterior</a>`:''}${o.fim?`<button class="botao" id="fim">Concluir leitura</button>`:o.depois?`<a class="botao" href="${o.depois}">${esc(o.rotulo||'Próximo')}</a>`:''}</div><p class="credito" id="direitos" style="padding-bottom:40px"></p></div>`;
   $$('[data-v]').forEach(x=>x.onclick=()=>{if(E.versao===x.dataset.v)return;E.versao=x.dataset.v;E.escolheu=true;salvar();telaTexto(b,c,{...o,verso:0}).then(()=>$(`[data-v="${E.versao}"]`)?.focus({preventScroll:true}))});
   $$('[data-l]').forEach(x=>x.onclick=()=>{E.letra=Math.min(30,Math.max(16,E.letra+ +x.dataset.l));salvar();$('.texto').style.setProperty('--letra',E.letra+'px')});
@@ -290,13 +291,23 @@ async function telaTexto(b,c,o){
 }
 
 /* ---------- navegação ---------- */
+// O Plano abre no dia que a pessoa estava vendo; sem isso, no dia de hoje.
+let diaVisto=null,alvoPlano=null;
+function irAoDia(){
+  const a=alvoPlano&&$(`.dias a[href="#dia/${alvoPlano}"]`);if(!a)return;
+  const r=a.getBoundingClientRect();if(r.height)ROLO.scrollTop+=r.top+r.height/2-innerHeight/2;
+}
+
 function rota(){
   vez++;
   const[r='hoje',a,b,c]=location.hash.slice(1).split('/');let aba='hoje';
+  const doDia=(r==='dia'||r==='ler')&&indice(a)>=0;
+  alvoPlano=r==='plano'&&a!=='copia'?diaVisto||hoje():null;diaVisto=doDia?a:null;
+  if(doDia&&a!==hoje())aba='plano';
   if($('#zoom').open)$('#zoom').close();
   ROLO.scrollTo(0,0);
   if(r==='dia'&&indice(a)>=0)telaDia(a,a===hoje());
-  else if(r==='plano'||r==='sobre'){aba='plano';if(r==='sobre')telaSobre();else{telaPlano();if(a==='copia')$('#guardar').scrollIntoView()}}
+  else if(r==='plano'||r==='sobre'){aba='plano';if(r==='sobre')telaSobre();else{if(alvoPlano&&indice(alvoPlano)>=0)mesVisto=+alvoPlano.slice(5,7)-1;telaPlano();irAoDia();if(a==='copia')$('#guardar').scrollIntoView()}}
   else if(r==='biblia'){
     aba='biblia';
     if(!Object.hasOwn(CAPS,a||''))telaLivros();
@@ -311,7 +322,7 @@ function rota(){
   }
   else if(r==='ler'&&P.dias[indice(a)]?.[1].length){
     const l=capitulos(P.dias[indice(a)]),i=Math.min(l.length-1,Math.max(0,parseInt(b)||0)),d=l[i+1];
-    telaTexto(...l[i],{volta:a===hoje()?'#hoje':`#dia/${a}`,antes:i&&`#ler/${a}/${i-1}`,depois:d&&`#ler/${a}/${i+1}`,rotulo:d&&`Ler ${NOME[d[0]]}${CAPS[d[0]]===1?'':' '+d[1]}`,fim:d?null:a});
+    telaTexto(...l[i],{volta:a===hoje()?'#hoje':`#dia/${a}`,antes:i&&`#ler/${a}/${i-1}`,depois:d&&`#ler/${a}/${i+1}`,rotulo:d&&`Ler ${NOME[d[0]]}${CAPS[d[0]]===1?'':' '+d[1]}`,fim:d?null:a,parte:l.length>1&&`Capítulo ${i+1} de ${l.length}`});
   }
   else telaHoje();
   $$('#abas a').forEach(x=>x.getAttribute('href')==='#'+aba?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
@@ -326,7 +337,7 @@ tela.addEventListener('click',e=>{
 /* ---------- abertura ---------- */
 function entrar(){
   const i=$('#intro');if(i.classList.contains('sai'))return;
-  $('#app').hidden=false;i.classList.add('sai');E.abriu=true;salvar();
+  $('#app').hidden=false;irAoDia();i.classList.add('sai');E.abriu=true;salvar();
   setTimeout(()=>i.hidden=true,650);tela.focus({preventScroll:true});
 }
 (async()=>{

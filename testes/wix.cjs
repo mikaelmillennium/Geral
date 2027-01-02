@@ -14,7 +14,7 @@ const s=http.createServer((q,r)=>{const u=q.url;if(u==='/app.js'){r.writeHead(20
  await f.locator('#tela h1').waitFor({state:'attached'});await p.waitForLoadState('load');await p.clock.runFor(200);await p.waitForFunction(()=>innerWidth===390);assert.equal(await f.evaluate(e=>getComputedStyle(e).backgroundColor+getComputedStyle(e.shadowRoot.querySelector('.corpo')).fontSize),'rgb(244, 241, 234)16px');assert.deepEqual(await f.evaluate(e=>[e.getBoundingClientRect().width,e.getBoundingClientRect().height,document.elementFromPoint(20,10).id]),[390,844,'avanco-2027']);assert.equal(await p.locator('iframe').count(),0);await foto('abertura');
  await f.locator('#comecar').click();await p.clock.runFor(900);await foto('hoje');
  const h=await f.locator('#tela h1').textContent();
- await f.getByText('Ler agora').click();await f.locator('#corpo sup').waitFor();assert.match(await f.locator('#corpo').textContent(),/NAA/);
+ await f.locator('#ler').click();await f.locator('#corpo sup').waitFor();assert.match(await f.locator('#corpo').textContent(),/NAA/);
  await p.evaluate(()=>history.back());await f.locator('#lido').waitFor();assert.equal(await f.locator('#tela h1').textContent(),h);
  await f.locator('#lido').click();await f.getByRole('link',{name:'Plano',exact:true}).click();assert.match(await f.locator('#total').textContent(),/^1 de/);
  await f.getByRole('link',{name:'Bíblia',exact:true}).click();await f.getByText('Judas').click();await f.locator('#corpo sup').waitFor();

@@ -23,7 +23,7 @@ const s=http.createServer((q,r)=>{const f=path.join(R,decodeURIComponent(q.url.s
   p=await abrir({data:'2027-03-04T12:00:00-03:00'});await tirar(p,'abertura');
   assert.equal(await p.textContent('#comecar'),'Começar');await p.clock.runFor(9000);assert(await p.isVisible('#intro'));
   await entra(p);assert(await p.isHidden('#intro'));await tirar(p,'hoje');await tirar(p,'hoje-inteira',1);await semRolagem(p,'hoje');
-  const t0=await H1(p);await p.click('text=Ler agora');await p.waitForSelector('#corpo sup');await tirar(p,'leitura');
+  const t0=await H1(p);await p.click('#ler');await p.waitForSelector('#corpo sup');await tirar(p,'leitura');
   assert.match(await p.textContent('#corpo'),/NAA/);assert.match(await p.textContent('#direitos'),/Direitos de teste NAA.*API\.Bible/);assert.equal(await p.locator('#corpo b').count(),0);assert.equal(p.fums.length,1);
   await p.click('[data-v=NVT]');await p.waitForFunction(()=>/simulado NVT/.test(document.querySelector('#corpo').textContent));assert.equal(p.fums.length,2);
   while(!(await p.locator('#fim').count())){const h=await H1(p);await p.locator('.passos a').last().click();await p.waitForFunction(h=>document.querySelector('#tela h1').textContent!==h&&document.querySelector('#corpo sup'),h)}
