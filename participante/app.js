@@ -73,7 +73,7 @@ function situacao(aviso = '') {
     ${cancelada ? '' : '<p class="risco"><b>Sua inscrição corre o risco de ser cancelada</b>Sem nenhum pagamento, a sua vaga não está garantida.</p>'}</div></section>
   ${cancelada ? '' : `${faixa(['Garanta a sua vaga', `Sinal de ${p.sinal}`], 'azul')}
   <section class="sec creme"><div class="largo"><h2>Como confirmar</h2>${conta()}<div class="cartao"><ol class="passos"><li><div>Pague o sinal de ${e(p.sinal)} ou o valor total por Pix, na chave abaixo.</div></li><li><div>Envie o comprovante pelo site da igreja.</div></li></ol>${pix(p)}</div></div></section>`}
-  <section class="sec vermelho"><div class="largo"><h2>${cancelada ? 'Fale com a gente' : 'Já pagou?'}</h2>${cancelada ? '' : '<p style="margin-bottom:20px">O pagamento pode ainda não ter sido registrado. Verifique de novo ou fale com a gente.</p>'}
+  <section class="sec vermelho" data-fale tabindex="-1"><div class="largo"><h2>${cancelada ? 'Fale com a gente' : 'Já pagou?'}</h2>${cancelada ? '' : '<p style="margin-bottom:20px">O pagamento pode ainda não ter sido registrado. Verifique de novo ou fale com a gente.</p>'}
     <button class="botao branco" id="verificar">Verificar de novo</button><p class="msg" id="aviso" role="status">${e(aviso)}</p>
     ${contatos(S.contatos)}</div></section>`;
 }
@@ -88,7 +88,7 @@ function conta(p) {
     <p>${s.pago ? `Você já pagou <b>${dinheiro(s.pago)}</b> de ${dinheiro(total)}.` : `É o valor total da sua inscrição, à vista no Pix.`}</p>${p ? pix(p) : ''}</div>`;
 }
 const pix = p => `<b class="pix">${e(p.pix)}</b><div class="pdfs"><button class="botao" id="copiar">Copiar chave Pix</button><a class="botao branco" href="${e(p.comprovante)}">Enviar comprovante</a></div><p class="msg" id="copiado" role="status"></p><p class="dica">${e(p.cartao)}</p>`;
-function barra(texto) { $('#barra').hidden = false; $('#rodape').hidden = false; $('#rodape img').src = $('#logo').src; $('#sair').textContent = texto; }
+function barra(texto) { $('#barra').hidden = false; $('#rodape').hidden = false; $('#rodape img').src = $('#logo').src; $('#sair').textContent = texto; $('#falar').innerHTML = ZAP; }
 const mostrar = () => S.status === 'confirmado' ? abrir() : (situacao(), scrollTo(0, 0), $('#situacao').focus({ preventScroll: true }));
 mascara($('#cpf'), CPF); mascara($('#nasc'), DATA);
 $('#login').addEventListener('submit', async ev => {
@@ -146,7 +146,7 @@ const TELAS = {
     <section class="sec vermelho"><div class="largo"><h2>O sítio</h2>${l.endereco ? `<p><b>${e(l.nome)}</b><br>${e(l.endereco)}<br>${e(l.cidade)}</p><a class="botao branco" style="margin-top:18px" href="${e(mapa(l.nome, l.endereco, l.cidade))}">Ver no mapa</a>` : `<p><b>${e(l.nome)}</b>, ${e(l.cidade)}. O endereço completo aparece aqui assim que for confirmado.</p>`}</div>
       <div class="fotos" tabindex="0" role="group" aria-label="Fotos do sítio">${[['aerea', 'Visto de cima'], ['toboagua', 'Toboágua'], ['noite', 'Noites no sítio'], ['salao', 'Salão das festas']].map(([k, t]) => `<figure><img src="${IMAGENS[k]}" width="600" height="450" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div></section>
     <section class="sec preto"><div class="largo"><h2>Para imprimir</h2><div class="pdfs"><button class="botao" data-pdf="guia">${ico('baixar')}Orientações em PDF</button><button class="botao branco" data-pdf="branco">${ico('baixar')}Autorização em branco</button></div><p class="msg" role="status"></p></div></section>
-    <section class="sec creme"><div class="largo"><h2>Fale com a gente</h2>${grupo()}${contatos()}</div></section>`;
+    <section class="sec creme" data-fale tabindex="-1"><div class="largo"><h2>Fale com a gente</h2>${grupo()}${contatos()}</div></section>`;
   }],
   onibus: ['Ônibus', () => {
     const o = meuOnibus();
@@ -163,7 +163,7 @@ const TELAS = {
   guia: ['Guia', () => `${topo('preto', 'Orientações', 'Leia tudo antes de viajar. Vale para todos, do embarque à volta.')}
     <section class="sec creme"><div class="largo guia">${D.guia.map(g => `<div class="cartao"><h2>${e(g.titulo)}</h2><ul>${g.itens.map(t => `<li>${e(t)}</li>`).join('')}</ul></div>`).join('')}</div></section>
     <section class="sec vermelho"><div class="largo"><h2>Leve no papel</h2><p style="margin-bottom:20px">O sinal no sítio pode falhar. Salve ou imprima todas as orientações.</p><button class="botao branco" data-pdf="guia">${ico('baixar')}Orientações em PDF</button><p class="msg" role="status"></p></div></section>
-    <section class="sec ciano"><div class="largo"><h2>Fale com a gente</h2>${grupo()}${contatos()}</div></section>`],
+    <section class="sec ciano" data-fale tabindex="-1"><div class="largo"><h2>Fale com a gente</h2>${grupo()}${contatos()}</div></section>`],
   menor: ['Menor', () => {
     const c = (id, rotulo, extra = '') => `<div><label for="a-${id}">${rotulo}</label><input id="a-${id}" name="${id}" autocomplete="off" ${extra}></div>`;
     return `${topo('ciano', 'Menor de 18?', 'A autorização assinada é obrigatória para viajar.')}
@@ -199,6 +199,7 @@ function desenhar(foco) {
   if (atual === 'menor') { mascara($('#a-cpf'), CPF); mascara($('#a-nascimento'), DATA); }
   if (foco) { scrollTo(0, 0); $('#tela').focus({ preventScroll: true }); }
 }
+function irPara(s) { s.focus({ preventScroll: true }); s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
 // Acende o botao da lista que esta na tela.
 function marcarLista() {
   const n = atual === 'mala' && $('#naolevar'); if (!n) return;
@@ -258,7 +259,12 @@ async function gerarPdf(tipo, botao) {
 R.addEventListener('click', ev => {
   const b = ev.target.closest('button,[data-ir]'); if (!b) return;
   if (b.dataset.pdf) { ev.preventDefault(); gerarPdf(b.dataset.pdf, b); }
-  else if (b.dataset.ir) { ev.preventDefault(); const s = $('#' + b.dataset.ir); s.focus({ preventScroll: true }); s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+  else if (b.dataset.ir) { ev.preventDefault(); irPara($('#' + b.dataset.ir)); }
+  else if (b.id === 'falar') {
+    // As abas sem "Fale com a gente" voltam para o inicio, que tem.
+    if (!$('[data-fale]')) { history.pushState(null, '', location.pathname + location.search + '#inicio'); desenhar(true); }
+    irPara($('[data-fale]'));
+  }
   else if (b.id === 'copiar') copiarPix();
   else if (b.id === 'verificar') { b.disabled = true; b.textContent = 'Verificando…'; conferir(true); }
   else if (b.id === 'sair') { esquecer(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); mostrarEntrada(); scrollTo(0, 0); }

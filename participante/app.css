@@ -179,6 +179,9 @@ fieldset{border:0;padding:0;margin:0}fieldset+fieldset{margin-top:30px;padding-t
 #app:not([hidden])~#rodape{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
 #barra{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--papel);color:var(--tinta);padding:max(8px,env(safe-area-inset-top)) max(18px,calc(50% - 360px)) 8px;border-bottom:3px solid var(--tinta)}
 .marcas{display:flex;align-items:center;gap:12px}.marcas img{width:auto;height:64px}.marcas img+img{height:36px;filter:brightness(0)}#sair{white-space:nowrap}@media(max-width:359px){.marcas{gap:6px}.marcas img{height:48px}.marcas img+img{height:22px}}
+.acoes{display:flex;align-items:center;gap:10px;flex:none}[data-fale]{outline:0}
+#falar{width:44px;height:44px;flex:none;padding:0;border:2px solid var(--tinta);border-radius:50%;background:#25D366;color:#FFF;display:grid;place-items:center;cursor:pointer}#falar .zap{width:25px;height:25px}
+@media(max-width:359px){.acoes{gap:6px}#sair{padding-inline:12px!important}}
 #sair{min-height:44px;padding:6px 18px;border:2px solid var(--tinta);border-radius:99px;font-weight:800;font-size:14.5px;line-height:1.2}
 #sair:hover{background:var(--tinta);color:var(--claro)}
 #abas{position:fixed;z-index:5;inset:auto 0 0;display:flex;justify-content:center;gap:2px;background:var(--preto);border-top:2px solid var(--claro);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}

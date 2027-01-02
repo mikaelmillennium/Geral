@@ -30,6 +30,7 @@ const s=http.createServer(async(q,r)=>{if(q.url==='/app.js'){r.writeHead(200,{'c
  const pdf=async(sel,n)=>{const [d]=await Promise.all([p.waitForEvent('download'),f.locator(sel).first().click()]);const x=await d.path();assert.equal(fs.readFileSync(x).subarray(0,4).toString(),'%PDF');if(F)fs.copyFileSync(x,`${F}/${n}.pdf`);assert.match(d.suggestedFilename(),/^retiro-2027-.*\.pdf$/)};
  await pdf('[data-pdf=branco]','branco');await f.locator('#a-responsavel').fill('Maria Aparecida Souza de Oliveira');await f.locator('#a-menor').fill('Ana Maria Souza de Oliveira');await f.locator('#a-cpf').pressSequentially('11144477735');await f.locator('#a-nascimento').pressSequentially('05032010');await pdf('[data-pdf=autorizacao]','preenchida');
  assert(!(await p.evaluate(()=>localStorage.retiro2027)).includes('Aparecida'));
+ await f.locator('#falar').click();await f.locator('#abas a[href="#inicio"][aria-current]').waitFor();await p.waitForTimeout(200);assert((await f.locator('[data-fale]').boundingBox()).y<500);
  await f.locator('#abas').getByText('Guia',{exact:true}).click();await pdf('[data-pdf=guia]','guia');
  await f.locator('#abas').getByText('O que levar',{exact:true}).click();await f.locator('[data-item=biblia]').check();
  await f.locator('[data-ir=naolevar]').click();await f.locator('[data-ir=naolevar][aria-current]').waitFor();assert((await f.locator('#naolevar').boundingBox()).y<innerAltura/2);assert((await f.locator('.escolha').boundingBox()).y<1);
