@@ -16,6 +16,7 @@ h2{font-size:1.25rem;font-weight:700}
 .botao{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 30px;border-radius:4px;background:var(--terra);color:var(--noite);font-weight:700;font-size:1.0625rem;text-decoration:none;text-align:center}
 .botao:hover{background:#F05A2A}
 .linha{background:none;border:2px solid currentColor;color:inherit}.linha:hover{background:rgba(128,128,128,.14)}
+#lido[aria-pressed=true],#lido[aria-pressed=true]:hover{background:#1F7A4A;border-color:#1F7A4A;color:#FFF}
 
 /* abertura */
 #intro{position:fixed;inset:0;z-index:10;background:var(--noite);color:var(--marfim);display:grid;grid-template-rows:1fr auto auto auto;justify-items:center;align-items:center;gap:20px;padding:max(24px,env(safe-area-inset-top)) 24px max(32px,env(safe-area-inset-bottom));overflow:hidden;transition:transform .6s cubic-bezier(.7,0,.2,1)}
