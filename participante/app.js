@@ -54,8 +54,8 @@ function mostrarEntrada(erro = '') {
 function aceitar(b) {
   const mala = S.chave === b.chave ? S.mala || {} : {};
   S = b.status === 'confirmado'
-    ? { status: b.status, chave: b.chave, nome: b.nome, igreja: b.igreja, onibus: b.onibus, dados: b.dados, mala }
-    : { status: b.status, chave: b.chave, nome: b.nome, pagamento: b.pagamento, contatos: b.contatos };
+    ? { status: b.status, chave: b.chave, nome: b.nome, igreja: b.igreja, onibus: b.onibus, saldo: b.saldo, dados: b.dados, mala }
+    : { status: b.status, chave: b.chave, nome: b.nome, saldo: b.saldo, pagamento: b.pagamento, contatos: b.contatos };
   D = S.dados; guardar();
 }
 function esquecer() { try { localStorage.removeItem(CH); } catch { /* nada guardado */ } S = {}; D = null; $('#tela').innerHTML = $('#situacao').innerHTML = ''; }
@@ -71,12 +71,22 @@ function situacao(aviso = '') {
       : `Ainda não registramos nenhum pagamento seu. A inscrição só é confirmada com o sinal de ${e(p.sinal)}, e é isso que libera aqui as informações do retiro.`}</p></div></div></div>
     ${cancelada ? '' : '<p class="risco"><b>Sua inscrição corre o risco de ser cancelada</b>Sem nenhum pagamento, a sua vaga não está garantida.</p>'}</div></section>
   ${cancelada ? '' : `${faixa(['Garanta a sua vaga', `Sinal de ${p.sinal}`], 'azul')}
-  <section class="sec creme"><div class="largo"><h2>Como confirmar</h2><div class="cartao"><ol class="passos"><li><div>Pague o sinal de ${e(p.sinal)} ou o valor total por Pix, nesta chave:<b class="pix">${e(p.pix)}</b></div></li><li><div>Envie o comprovante pelo site da igreja.</div></li></ol>
-    <div class="pdfs"><button class="botao" id="copiar">Copiar chave Pix</button><a class="botao branco" href="${e(p.comprovante)}">Enviar comprovante</a></div><p class="msg" id="copiado" role="status"></p><p>${e(p.cartao)}</p></div></div></section>`}
+  <section class="sec creme"><div class="largo"><h2>Como confirmar</h2>${conta()}<div class="cartao"><ol class="passos"><li><div>Pague o sinal de ${e(p.sinal)} ou o valor total por Pix, na chave abaixo.</div></li><li><div>Envie o comprovante pelo site da igreja.</div></li></ol>${pix(p)}</div></div></section>`}
   <section class="sec vermelho"><div class="largo"><h2>${cancelada ? 'Fale com a gente' : 'Já pagou?'}</h2>${cancelada ? '' : '<p style="margin-bottom:20px">O pagamento pode ainda não ter sido registrado. Verifique de novo ou fale com um dos responsáveis.</p>'}
     <button class="botao branco" id="verificar">Verificar de novo</button><p class="msg" id="aviso" role="status">${e(aviso)}</p>
     ${contatos(S.contatos)}</div></section>`;
 }
+const dinheiro = n => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+// Quanto ja entrou e quanto falta, com o caminho para pagar.
+function conta(p) {
+  const s = S.saldo; if (!s) return '';
+  const total = s.pago + s.falta;
+  if (!s.falta) return `<div class="cartao conta quitada"><span class="bola">${ico('certo')}</span><div><h3>Tudo pago!</h3><p>${s.pago ? `Recebemos ${dinheiro(s.pago)}. ` : ''}Não falta nada para o seu retiro.</p></div></div>`;
+  return `<div class="cartao conta"><p class="rotulo">Falta pagar</p><p class="valor">${dinheiro(s.falta)}</p>
+    <div class="progresso" aria-hidden="true"><i style="width:${total ? s.pago / total * 100 : 0}%"></i></div>
+    <p>${s.pago ? `Você já pagou <b>${dinheiro(s.pago)}</b> de ${dinheiro(total)}.` : `É o valor total da sua inscrição, à vista no Pix.`}</p>${p ? pix(p) : ''}</div>`;
+}
+const pix = p => `<b class="pix">${e(p.pix)}</b><div class="pdfs"><button class="botao" id="copiar">Copiar chave Pix</button><a class="botao branco" href="${e(p.comprovante)}">Enviar comprovante</a></div><p class="msg" id="copiado" role="status"></p><p class="dica">${e(p.cartao)}</p>`;
 function barra(texto) { $('#barra').hidden = false; $('#sair').textContent = texto; $('#barra img').src = $('#logo').src; }
 const mostrar = () => S.status === 'confirmado' ? abrir() : (situacao(), scrollTo(0, 0), $('#situacao').focus({ preventScroll: true }));
 mascara($('#cpf'), CPF); mascara($('#nasc'), DATA);
@@ -128,13 +138,14 @@ const TELAS = {
       <dl><div><dt>Quando</dt><dd>${+D.inicio.slice(8)} a ${diaMes(D.fim)}</dd></div><div><dt>Onde</dt><dd>${e(l.nome)}</dd></div><div><dt>Ônibus</dt><dd>${o ? 'Número ' + o.n : 'A definir'}</dd></div><div><dt>Saída</dt><dd>${semana(D.inicio).split('-')[0]}, ${e(D.saida)}</dd></div></dl></div>
       <div class="canhoto"><div class="relogio" id="relogio" role="timer" aria-label="Tempo até a saída"></div></div></div></div></div></section>
     ${faixa(FAIXA)}
-    <section class="sec creme"><div class="largo"><h2>Antes de viajar</h2><ul class="atalhos">
+    ${S.saldo ? `<section class="sec creme"><div class="largo"><h2>Seu pagamento</h2>${conta(D.pagamento)}</div></section>` : ''}
+    <section class="sec ${S.saldo ? 'ciano' : 'creme'}"><div class="largo"><h2>Antes de viajar</h2><ul class="atalhos">
       ${atalho('guia', 'Orientações', 'Leia antes de viajar')}${atalho('mala', 'Arrume a mala', feitos ? `${feitos} de ${itens().length} itens prontos` : 'Marque o que já separou')}${atalho('menor', 'Menor de 18?', 'Leve a autorização assinada')}${atalho('onibus', 'Embarque', o ? `Ônibus ${o.n}, às ${e(D.saida)}` : 'Locais, horários e regras')}</ul></div></section>
     <section class="sec vermelho"><div class="largo"><h2>O sítio</h2><p><b>${e(l.nome)}</b>, ${e(l.cidade)}. ${l.endereco ? e(l.endereco) : 'O endereço completo aparece aqui assim que for confirmado.'}</p>${l.endereco ? `<a class="link" href="${e(mapa(l.nome, l.endereco, l.cidade))}">Ver no mapa</a>` : ''}</div>
       <div class="fotos" tabindex="0" role="group" aria-label="Fotos do sítio">${[['aerea', 'Visto de cima'], ['toboagua', 'Toboágua'], ['noite', 'Noites no sítio'], ['salao', 'Salão das festas']].map(([k, t]) => `<figure><img src="${IMAGENS[k]}" width="600" height="450" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div>
       <div class="largo"><p>A volta é ${semana(D.fim)}, ${diaMes(D.fim)}, com saída do sítio prevista para as ${e(D.volta)}.</p></div></section>
     <section class="sec preto"><div class="largo"><h2>Para imprimir</h2><div class="pdfs"><button class="botao" data-pdf="guia">${ico('baixar')}Orientações em PDF</button><button class="botao branco" data-pdf="branco">${ico('baixar')}Autorização em branco</button></div><p class="msg" role="status"></p></div></section>
-    <section class="sec ciano"><div class="largo"><h2>Fale com a gente</h2>${contatos()}<p style="margin-top:22px">${e(D.grupo)}</p></div></section>`;
+    <section class="sec creme"><div class="largo"><h2>Fale com a gente</h2>${contatos()}<p style="margin-top:22px">${e(D.grupo)}</p></div></section>`;
   }],
   onibus: ['Ônibus', () => {
     const o = meuOnibus();
@@ -144,7 +155,7 @@ const TELAS = {
     <section class="sec preto"><div class="largo"><h2>Regras</h2><ul class="regras">${D.regrasOnibus.map(t => `<li>${ico('certo')}<span>${e(t)}</span></li>`).join('')}</ul></div></section>
     <section class="sec vermelho"><div class="largo"><h2>A volta</h2><p>${umDia(D.fim)}, com saída do sítio prevista para as ${e(D.volta)}${o ? `. O ônibus ${o.n} volta para a ${e(D.embarques[o.embarque].nome)}` : ''}.</p></div></section>`;
   }],
-  mala: ['Mala', () => `${topo('vermelho', 'Sua mala', 'Leve somente o necessário. As marcas ficam salvas neste aparelho.', '<div class="progresso"><i></i></div><p class="conta" role="status"></p>')}
+  mala: ['Mala', () => `${topo('vermelho', 'Sua mala', 'Leve somente o necessário. As marcas ficam salvas neste aparelho.', '<div class="progresso"><i></i></div><p class="feitos" role="status"></p>')}
     <section class="sec creme"><div class="largo mala">${D.levar.map(g => `<div class="cartao"><h3>${e(g.grupo)}</h3>${g.itens.map(i => `<label><input type="checkbox" data-item="${e(i.id)}"${S.mala[i.id] ? ' checked' : ''}><span>${e(i.t)}${i.obs ? `<small>${e(i.obs)}</small>` : ''}</span></label>`).join('')}</div>`).join('')}</div></section>
     <section class="sec preto"><div class="largo"><h2>Não leve</h2><ul class="regras nao">${D.naoLevar.map(t => `<li>${ico('x')}<span>${e(t)}</span></li>`).join('')}</ul></div></section>`],
   guia: ['Guia', () => `${topo('preto', 'Orientações', 'Leia tudo antes de viajar. Vale para todos, do embarque à volta.')}
@@ -177,7 +188,7 @@ function desenhar(foco) {
 function contar() {
   const t = itens(), n = t.filter(i => S.mala[i.id]).length;
   $('.progresso i').style.width = n / t.length * 100 + '%';
-  $('.conta').textContent = n === t.length ? 'Mala pronta!' : `${n} de ${t.length} itens prontos`;
+  $('.feitos').textContent = n === t.length ? 'Mala pronta!' : `${n} de ${t.length} itens prontos`;
 }
 function abrir() {
   $('#entrada').hidden = $('#situacao').hidden = true; $('#situacao').innerHTML = ''; $('#app').hidden = false; barra('Sair'); desenhar(true);
@@ -237,7 +248,7 @@ addEventListener('hashchange', () => desenhar(true), { signal: CONFIG.sinal });
 const tique = setInterval(relogio, 1e3); CONFIG.sinal?.addEventListener('abort', () => clearInterval(tique));
 async function copiarPix() {
   let ok = false;
-  try { await navigator.clipboard.writeText(S.pagamento.pix); ok = true; } catch { const s = getSelection(), f = document.createRange(); f.selectNodeContents($('.pix')); s.removeAllRanges(); s.addRange(f); }
+  try { await navigator.clipboard.writeText((S.pagamento || D.pagamento).pix); ok = true; } catch { const s = getSelection(), f = document.createRange(); f.selectNodeContents($('.pix')); s.removeAllRanges(); s.addRange(f); }
   $('#copiado').textContent = ok ? 'Chave Pix copiada.' : 'Segure o dedo na chave acima para copiar.';
 }
 // Confere a situacao de novo: pega novidades, libera quem pagou e fecha para quem nao esta mais confirmado.

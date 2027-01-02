@@ -1,6 +1,6 @@
 // Retiro 2027: responde ao site se um CPF esta inscrito e se ja pagou alguma coisa.
 // Cole em script.google.com (projeto novo) e siga o participante/LEIA-ME.md.
-// Os IDs reais ficam fora do git. So le as planilhas. Devolve o primeiro nome, a igreja, a situacao e o onibus; nunca CPF, telefone ou valores.
+// Os IDs reais ficam fora do git. So le as planilhas. Devolve o primeiro nome, a igreja, a situacao, o que foi pago, o que falta e o onibus; nunca CPF ou telefone.
 var INSCRICOES = { id: 'ID_DA_PLANILHA', aba: 'Respostas ao formulário 1' };
 var GERAL = { id: 'ID_DA_PLANILHA', aba: 'GERAL', onibus: 'Ônibus' };
 var WHATSAPP = { id: 'ID_DA_PLANILHA', aba: 'Página1' };
@@ -42,7 +42,20 @@ function ler() {
 }
 
 function liso(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
-function reais(t) { return parseFloat(String(t || '').replace(/[^\d,]/g, '').replace(',', '.')) || 0; }
+// "R$ 1.779,00" -> 1779. Texto, #ERROR! ou vazio -> null (ha anotacoes na coluna da cantina).
+function reais(t) { var m = /^\s*(?:R\$)?\s*([\d.]+(?:,\d{1,2})?)\s*$/.exec(String(t || '')); return m ? +m[1].replace(/\./g, '').replace(',', '.') : null; }
+function centavos(n) { return Math.max(0, Math.round(n * 100) / 100); }
+// Falta o que a planilha diz ("Falta a pessoa pagar", ou "Falta pagar" menos a cantina); sem isso, o preco a vista do lote menos o que entrou.
+function saldo(l, pago) {
+  var preco = /PIX\s*R\$\s*([\d.,]+)/i.exec(l[7] || ''), cantina = reais(l[11]) || 0, falta;
+  preco = preco ? reais(preco[1]) : null;
+  if (/^pago/.test(liso(l[8]))) return { pago: centavos(pago || preco || 0), falta: 0 };
+  if (reais(l[12]) !== null) falta = reais(l[12]);
+  else if (reais(l[9]) !== null) falta = reais(l[9]) - cantina;
+  else if (preco !== null) falta = preco - pago;
+  else return null;
+  return { pago: centavos(pago), falta: centavos(falta) };
+}
 function numeros(t) { return String(t || '').replace(/\D/g, ''); }
 
 // Junta o formulario (CPF) com a GERAL (pagamento) pelo nome; se o nome mudou, pelo celular e primeiro nome.
@@ -52,8 +65,8 @@ function montar(inscricoes, geral, onibus, whats) {
     if (l[1] && !l[3] && l[1] !== 'Liderança') { igreja = l[1]; return; }
     if (!igreja || !l[3] || l[3] === 'Nome' || !/LOTE/i.test(l[7] || '')) return;
     // Vale o que a pessoa pagou (Recebido) e o que a cantina pagou por ela (Cantina paga).
-    var valor = reais(l[10]) + reais(l[11]);
-    var p = { nome: liso(l[3]), mostra: String(l[3]).trim(), igreja: String(igreja).trim(), cel: numeros(l[6]).slice(-9), status: valor > 0 || /^(pago|parcial)/.test(liso(l[8])) ? 'confirmado' : 'pendente', onibus: null };
+    var valor = (reais(l[10]) || 0) + (reais(l[11]) || 0);
+    var p = { nome: liso(l[3]), mostra: String(l[3]).trim(), igreja: String(igreja).trim(), cel: numeros(l[6]).slice(-9), status: valor > 0 || /^(pago|parcial)/.test(liso(l[8])) ? 'confirmado' : 'pendente', onibus: null, saldo: saldo(l, valor) };
     gente.push(p); porNome[p.nome] = p;
   });
   onibus.slice(2).forEach(function (l) { var p = porNome[liso(l[1])], n = +l[6]; if (p && n >= 1 && n <= 9) p.onibus = n; });
@@ -88,5 +101,5 @@ function achar(pedido, base, assinar) {
     return typeof pedido.cpf === 'string' && i.cpf === pedido.cpf && (!pedido.exigirNascimento || (i.nasc && i.nasc === dia(pedido.nascimento)));
   })[0];
   if (!x) return { achado: false };
-  return { achado: true, chave: chave(x), nome: primeiro(x.p.mostra), igreja: x.p.igreja, status: x.p.status, onibus: x.p.onibus };
+  return { achado: true, chave: chave(x), nome: primeiro(x.p.mostra), igreja: x.p.igreja, status: x.p.status, onibus: x.p.onibus, saldo: x.p.saldo || null };
 }

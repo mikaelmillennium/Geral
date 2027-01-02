@@ -3,10 +3,10 @@ const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),pat
 const W=path.join(__dirname,'../wix/'),F=process.argv[2],JS=fs.readFileSync(W+'public/retiro-participante.js');
 const DADOS=JSON.parse(fs.readFileSync(W+'participante-dados.js','utf8').replace(/^[\s\S]*?RETIRO = /,'').replace(/;\s*$/,''));
 const HTML='<!DOCTYPE html><meta charset=utf-8><meta name=viewport id=wixMobileViewport content="width=320, user-scalable=yes"><base href="/"><style>html{font-size:10px}*{color:red}div{font-size:40px;border:9px solid red}</style><header>Menu do site</header><div style="height:3000px;transform:translateZ(0)"><retiro-participante></retiro-participante></div><script type=module src=/app.js></script>';
-let status='pendente',cai=false;
+let status='pendente',cai=false,saldo={pago:0,falta:779};
 const s=http.createServer(async(q,r)=>{if(q.url==='/app.js'){r.writeHead(200,{'content-type':'text/javascript'});return r.end(JS)}
  if(q.url==='/_functions/participante'){let t='';for await(const c of q)t+=c;const p=JSON.parse(t),ok=p.chave==='chave-de-teste'||p.cpf==='111.444.777-35',b={status,chave:'chave-de-teste',nome:'Ana',igreja:'INV TIJUCA'};
-  r.writeHead(cai?500:ok?200:401,{'content-type':'application/json'});return r.end(JSON.stringify(cai||!ok?{}:status==='confirmado'?{...b,onibus:3,dados:DADOS}:{...b,pagamento:DADOS.pagamento,contatos:DADOS.contatos}))}
+  r.writeHead(cai?500:ok?200:401,{'content-type':'application/json'});return r.end(JSON.stringify(cai||!ok?{}:status==='confirmado'?{...b,onibus:3,saldo,dados:DADOS}:{...b,saldo,pagamento:DADOS.pagamento,contatos:DADOS.contatos}))}
  if(q.url==='/retiro'){r.writeHead(200,{'content-type':'text/html'});return r.end(HTML)}r.writeHead(404);r.end()});
 (async()=>{await new Promise(k=>s.listen(0,k));const b=await chromium.launch(),erros=[];
  const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'pt-BR',timezoneId:'America/Sao_Paulo',reducedMotion:'reduce',acceptDownloads:true,permissions:['clipboard-read','clipboard-write']});
@@ -25,7 +25,7 @@ const s=http.createServer(async(q,r)=>{if(q.url==='/app.js'){r.writeHead(200,{'c
  await f.locator('#verificar').click();await f.getByText('Ainda não há pagamento registrado').waitFor();
  cai=true;await f.locator('#verificar').click();await f.getByText('Não deu para verificar').waitFor();cai=false;await p.evaluate(()=>{location.hash=''});
  // pagou: libera
- status='confirmado';await f.locator('#verificar').click();await f.getByText('Oi, Ana!').waitFor();await foto('3inicio');await lado();
+ assert.match(await f.locator('.conta .valor').textContent(),/779,00/);status='confirmado';saldo={pago:250,falta:529};await f.locator('#verificar').click();await f.getByText('Oi, Ana!').waitFor();assert.match(await f.locator('.conta .valor').textContent(),/529,00/);await f.locator('#copiar').click();await f.getByText('Chave Pix copiada').waitFor();await foto('3inicio');await lado();
  for(const [k,n] of [['onibus','Ônibus'],['mala','Mala'],['guia','Guia'],['menor','Menor']]){await f.locator('#abas').getByText(n,{exact:true}).click();await f.locator(`#abas a[href="#${k}"][aria-current]`).waitFor();await foto('4'+k);await lado()}
  const pdf=async(sel,n)=>{const [d]=await Promise.all([p.waitForEvent('download'),f.locator(sel).first().click()]);const x=await d.path();assert.equal(fs.readFileSync(x).subarray(0,4).toString(),'%PDF');if(F)fs.copyFileSync(x,`${F}/${n}.pdf`);assert.match(d.suggestedFilename(),/^retiro-2027-.*\.pdf$/)};
  await pdf('[data-pdf=branco]','branco');await f.locator('#a-responsavel').fill('Maria Aparecida Souza de Oliveira');await f.locator('#a-menor').fill('Ana Maria Souza de Oliveira');await f.locator('#a-cpf').pressSequentially('11144477735');await f.locator('#a-nascimento').pressSequentially('05032010');await pdf('[data-pdf=autorizacao]','preenchida');

@@ -75,7 +75,7 @@ class Retiro extends HTMLElement {{
       if (h[0] === '#') {{ e.preventDefault(); e.stopPropagation(); location.hash = h; }}
       else if (/^https:/.test(h)) {{ a.target = '_blank'; a.rel = 'noopener'; }}
     }});
-    app({{ api: this.getAttribute('api') || '/_functions/participante', pedirNascimento: {j(dados['pedirNascimento'])}, raiz, sinal: fim.signal, dica: this.getAttribute('dica') }});
+    app({{ api: '/_functions/participante', pedirNascimento: {j(dados['pedirNascimento'])}, raiz, sinal: fim.signal, entrar: this.entrar, dica: this.getAttribute('dica') }});
   }}
   disconnectedCallback() {{
     if (!this.caixa) return;
@@ -106,12 +106,12 @@ const ESTILO = {seguro(j(css))}, CORPO = {seguro(j(corpo))}, DADOS = {seguro(j(d
 {seguro(nucleo)}
 const raiz = document.querySelector('#retiro-app').attachShadow({{ mode: 'open' }});
 raiz.innerHTML = '<style>' + ESTILO + '</style><div class="corpo">' + CORPO + '</div>';
-const PESSOAS = {{ '11144477735': ['confirmado', 'Ana'], '52998224725': ['pendente', 'Beto'] }};
+const PESSOAS = {{ '11144477735': ['confirmado', 'Ana', {{ pago: 250, falta: 529 }}], '52998224725': ['pendente', 'Beto', {{ pago: 0, falta: 779 }}] }};
 const config = {{ raiz, pedirNascimento: DADOS.pedirNascimento, dica: 'Prévia, com pessoas de exemplo. Confirmada: 111.444.777-35. Pendente: 529.982.247-25.',
   entrar: async p => {{
     const k = p.chave || String(p.cpf).replace(/\\D/g, ''), x = PESSOAS[k];
     if (!x) return {{ status: 401, body: {{}} }};
-    const b = {{ status: x[0], chave: k, nome: x[1], igreja: 'INV TIJUCA' }};
+    const b = {{ status: x[0], chave: k, nome: x[1], saldo: x[2], igreja: 'INV TIJUCA' }};
     return {{ status: 200, body: x[0] === 'confirmado' ? {{ ...b, onibus: null, dados: DADOS }} : {{ ...b, pagamento: DADOS.pagamento, contatos: DADOS.contatos }} }};
   }} }};
 if (window.claude && window.claude.use) config.salvar = async (filename, data) => {{

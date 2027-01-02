@@ -1,6 +1,6 @@
 # App dos participantes do Retiro 2027
 
-Página: `novavida.org.br/retiro-2027-participante`. A pessoa entra com o CPF e a planilha responde a situação:
+Página: `novavida.org.br/retiro-2027-participante`. A pessoa entra com o CPF e a planilha responde a situação e quanto falta pagar (coluna "Falta pagar", menos o que a cantina pagou):
 
 - **Confirmada**: a GERAL mostra PAGO ou PARCIAL, ou há valor em "Recebido" ou "Cantina paga". Vê o app.
 - **Pendente**: está na GERAL sem nenhum valor. Vê só a situação, o risco de cancelamento e como pagar.
@@ -32,4 +32,4 @@ Edite `dados.json` (fora do git; o modelo é `dados-exemplo.json`), rode `python
     node --test testes/participante.test.mjs
     node testes/participante.cjs
 
-`teste/` é o servidor do site de teste, com pessoas inventadas: junta `teste/entry.mjs`, `wix/participante.js` e os dados em `server/`, e a página em `client/`.
+`teste/index.html` é a página do site de teste, com pessoas inventadas. Ao atualizar, troque `@BASE@` pelo endereço do commit no jsDelivr e `@INTEGRIDADE@` pelo sha384 de `wix/public/retiro-participante.js`.

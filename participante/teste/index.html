@@ -1,5 +1,22 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><title>Retiro 2027 (teste)</title><style>html,body{margin:0;background:#0B0708}</style></head>
-<body><retiro-participante api="/entrar" dica="Versão de teste. Use um dos CPFs de exemplo que a organização enviou: aqui os CPFs reais não funcionam."></retiro-participante>
-<script type="module" src="/app.js"></script></body></html>
+<body><retiro-participante dica="Versão de teste: use um dos CPFs de exemplo que a organização enviou. CPFs reais não funcionam aqui."></retiro-participante>
+<script>
+// Pessoas inventadas; conteudo de participante/dados-exemplo.json. BASE e INTEGRIDADE apontam para um commit fixo.
+const BASE = '@BASE@';
+const PESSOAS = {
+  '11144477735': { nome: 'Ana', status: 'confirmado', onibus: 1, saldo: { pago: 250, falta: 529 } },
+  '98765432100': { nome: 'Caio', status: 'confirmado', onibus: null, saldo: { pago: 779, falta: 0 } },
+  '52998224725': { nome: 'Beto', status: 'pendente', saldo: { pago: 0, falta: 779 } },
+  '39053344705': { nome: 'Lia', status: 'cancelada' }
+};
+let dados;
+document.querySelector('retiro-participante').entrar = async p => {
+  const chave = p.chave || String(p.cpf).replace(/\D/g, ''), x = PESSOAS[chave];
+  if (!x) return { status: 401, body: {} };
+  dados = dados || await fetch(BASE + 'participante/dados-exemplo.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
+  return { status: 200, body: { chave, ...x, ...(x.status === 'confirmado' ? { dados } : { pagamento: dados.pagamento, contatos: dados.contatos }) } };
+};
+</script>
+<script type="module" crossorigin="anonymous" integrity="@INTEGRIDADE@" src="@BASE@wix/public/retiro-participante.js"></script></body></html>

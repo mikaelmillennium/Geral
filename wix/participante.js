@@ -16,7 +16,7 @@ export function cpfValido(c) {
 }
 
 // pedido: { cpf, nascimento } para entrar, ou { chave } para voltar sem digitar de novo.
-// planilha(pergunta) -> { achado, chave, nome, igreja, status, onibus }; falha (excecao) nao conta como erro da pessoa.
+// planilha(pergunta) -> { achado, chave, nome, igreja, status, onibus, saldo }; falha (excecao) nao conta como erro da pessoa.
 export async function entrar(pedido, ip, wixData, dados, planilha, agora = Date.now()) {
   const quem = ip ? 'ip-' + createHash('sha256').update(String(ip)).digest('hex').slice(0, 32) : null;
   const visto = quem ? await wixData.get(TENTATIVAS, quem, TUDO).catch(() => null) : null;
@@ -36,7 +36,7 @@ export async function entrar(pedido, ip, wixData, dados, planilha, agora = Date.
     if (quem) await wixData.save(TENTATIVAS, { _id: quem, n: erros.n + 1, ate: erros.ate }, TUDO);
     return { status: 401, body: { erro: 'nao' } };
   }
-  const { chave, nome, igreja } = r;
-  if (r.status === 'confirmado') return { status: 200, body: { status: 'confirmado', chave, nome, igreja, onibus: r.onibus || null, dados } };
-  return { status: 200, body: { status: r.status === 'cancelada' ? 'cancelada' : 'pendente', chave, nome, igreja, pagamento: dados.pagamento, contatos: dados.contatos } };
+  const { chave, nome, igreja } = r, v = r.saldo, saldo = v && v.pago >= 0 && v.falta >= 0 ? { pago: +v.pago, falta: +v.falta } : null;
+  if (r.status === 'confirmado') return { status: 200, body: { status: 'confirmado', chave, nome, igreja, onibus: r.onibus || null, saldo, dados } };
+  return { status: 200, body: { status: r.status === 'cancelada' ? 'cancelada' : 'pendente', chave, nome, igreja, ...(r.status === 'cancelada' ? {} : { saldo }), pagamento: dados.pagamento, contatos: dados.contatos } };
 }
