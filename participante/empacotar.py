@@ -17,7 +17,7 @@ css = re.sub(r'@font-face\{[^}]*\}\s*', '', css)
 css = ':host{all:initial;position:relative!important;width:100%!important;height:auto!important;min-height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;background:#0B0708!important;overflow:visible!important;overflow-x:clip!important;display:block!important;z-index:2147483647!important}\n' + css
 # Na pagina do Wix, o resto do site sai de cena e quem rola e a pagina inteira (igual ao app do Avanco).
 pagina = 'html,body{overflow:visible!important;height:auto!important;min-height:0!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;position:static!important;transform:none!important;background:#0B0708!important;scroll-behavior:auto!important}body>:not(#retiro-app){display:none!important}'
-corpo = le('corpo.html').replace('src="capa.webp"', f'src="{uri("capa.webp", "image/webp")}"').replace('src="logo.webp"', f'src="{uri("logo.webp", "image/webp")}"')
+corpo = le('corpo.html').replace('src="capa.webp"', f'src="{uri("capa.webp", "image/webp")}"').replace('src="giro180.webp"', f'src="{uri("giro180.webp", "image/webp")}"').replace('src="logo.webp"', f'src="{uri("logo.webp", "image/webp")}"')
 # jsPDF procura tres modulos opcionais que o app nao usa; sem isto, o Wix tentaria instala-los.
 jspdf, n = re.subn(r'require\("(?:html2canvas|dompurify|canvg)"\)', 'null', le('vendor/jspdf.umd.min.js'))
 assert n == 3, n
