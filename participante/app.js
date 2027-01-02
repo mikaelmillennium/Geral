@@ -20,6 +20,7 @@ const I = {
   guia: '<path d="M4 4h16v13H9l-5 4z"/><path d="M8 9h8M8 13h5"/>',
   menor: '<path d="M6 2h8l5 5v15H6z"/><path d="M9 17c2-4 3-4 3-1s2 1 4 0M9 9h3"/>',
   certo: '<path d="m5 13 4 4L19 7"/>',
+  horarios: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   baixar: '<path d="M12 3v12M7 11l5 5 5-5M4 21h16"/>'
 }, ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
@@ -131,17 +132,17 @@ const topo = (cor, titulo, texto, extra = '') => `<header class="topo ${cor}"><d
 const TELAS = {
   inicio: ['Início', () => {
     const o = meuOnibus(), feitos = itens().filter(i => S.mala[i.id]).length, l = D.local;
-    const atalho = (h, t, p) => `<li><a class="cartao" href="#${h}"><span class="bola">${ico(h)}</span><h3>${t}</h3><p>${p}</p></a></li>`;
+    const atalho = (h, t, p, ir) => `<li><a class="cartao" href="#${ir ? 'inicio' : h}"${ir ? ` data-ir="${h}"` : ''}><span class="bola">${ico(h)}</span><h3>${t}</h3><p>${p}</p></a></li>`;
     return `<section class="palco preto">${COROA}<div class="largo"><div class="ingresso"><div><div class="cima">
       <div class="linha1"><span class="marca">Puro &amp; Simples</span><span class="carimbo">Confirmada</span></div>
       <h1>${S.nome ? `Oi, ${e(S.nome)}!` : 'Oi!'}</h1>
       <dl><div><dt>Quando</dt><dd>${+D.inicio.slice(8)} a ${diaMes(D.fim)}</dd></div><div><dt>Onde</dt><dd>${e(l.nome)}</dd></div><div><dt>Ônibus</dt><dd>${o ? 'Número ' + o.n : 'A definir'}</dd></div><div><dt>Saída</dt><dd>${semana(D.inicio).split('-')[0]}, ${e(D.saida)}</dd></div></dl></div>
       <div class="canhoto"><div class="relogio" id="relogio" role="timer" aria-label="Tempo até a saída"></div></div></div></div></div></section>
     ${faixa(FAIXA)}
-    <section class="sec creme"><div class="largo"><h2>Datas e horários</h2>${agenda(o)}</div></section>
-    ${S.saldo ? `<section class="sec ciano"><div class="largo"><h2>Seu pagamento</h2>${conta(D.pagamento)}</div></section>` : ''}
-    <section class="sec ${S.saldo ? 'creme' : 'ciano'}"><div class="largo"><h2>Antes de viajar</h2><ul class="atalhos">
-      ${atalho('guia', 'Orientações', 'Leia antes de viajar')}${atalho('mala', 'O que levar e não levar', feitos ? `${feitos} de ${itens().length} itens prontos` : 'Marque o que já separou')}${atalho('menor', 'Menor de 18?', 'Leve a autorização assinada')}${atalho('onibus', 'Embarque', o ? `Ônibus ${o.n}, às ${e(D.saida)}` : 'Locais, horários e regras')}</ul></div></section>
+    ${S.saldo ? `<section class="sec creme"><div class="largo"><h2>Seu pagamento</h2>${conta(D.pagamento)}</div></section>` : ''}
+    <section class="sec ${S.saldo ? 'ciano' : 'creme'}"><div class="largo"><h2>Antes de viajar</h2><ul class="atalhos">
+      ${atalho('horarios', 'Datas e horários', `Check-in às ${e(D.chegada)}, saída às ${e(D.saida)}`, true)}${atalho('guia', 'Orientações', 'Leia antes de viajar')}${atalho('mala', 'O que levar e não levar', feitos ? `${feitos} de ${itens().length} itens prontos` : 'Marque o que já separou')}${atalho('menor', 'Menor de 18?', 'Leve a autorização assinada')}${atalho('onibus', 'Embarque', o ? `Ônibus ${o.n}, às ${e(D.saida)}` : 'Locais, horários e regras')}</ul></div></section>
+    <section class="sec ${S.saldo ? 'creme' : 'ciano'}" id="horarios" tabindex="-1"><div class="largo"><h2>Datas e horários</h2>${agenda(o)}</div></section>
     <section class="sec vermelho"><div class="largo"><h2>O sítio</h2>${l.endereco ? `<p><b>${e(l.nome)}</b><br>${e(l.endereco)}<br>${e(l.cidade)}</p><a class="botao branco" style="margin-top:18px" href="${e(mapa(l.nome, l.endereco, l.cidade))}">Ver no mapa</a>` : `<p><b>${e(l.nome)}</b>, ${e(l.cidade)}. O endereço completo aparece aqui assim que for confirmado.</p>`}</div>
       <div class="fotos" tabindex="0" role="group" aria-label="Fotos do sítio">${[['aerea', 'Visto de cima'], ['toboagua', 'Toboágua'], ['noite', 'Noites no sítio'], ['salao', 'Salão das festas']].map(([k, t]) => `<figure><img src="${IMAGENS[k]}" width="600" height="450" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div></section>
     <section class="sec preto"><div class="largo"><h2>Para imprimir</h2><div class="pdfs"><button class="botao" data-pdf="guia">${ico('baixar')}Orientações em PDF</button><button class="botao branco" data-pdf="branco">${ico('baixar')}Autorização em branco</button></div><p class="msg" role="status"></p></div></section>
@@ -255,9 +256,9 @@ async function gerarPdf(tipo, botao) {
 }
 
 R.addEventListener('click', ev => {
-  const b = ev.target.closest('button'); if (!b) return;
+  const b = ev.target.closest('button,[data-ir]'); if (!b) return;
   if (b.dataset.pdf) { ev.preventDefault(); gerarPdf(b.dataset.pdf, b); }
-  else if (b.dataset.ir) { const s = $('#' + b.dataset.ir); s.focus({ preventScroll: true }); s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+  else if (b.dataset.ir) { ev.preventDefault(); const s = $('#' + b.dataset.ir); s.focus({ preventScroll: true }); s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
   else if (b.id === 'copiar') copiarPix();
   else if (b.id === 'verificar') { b.disabled = true; b.textContent = 'Verificando…'; conferir(true); }
   else if (b.id === 'sair') { esquecer(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); mostrarEntrada(); scrollTo(0, 0); }

@@ -76,7 +76,7 @@ class Retiro extends HTMLElement {{
       const a = e.target.closest('a[href]');
       if (!a) return;
       const h = a.getAttribute('href');
-      if (h[0] === '#') {{ e.preventDefault(); e.stopPropagation(); location.hash = h; }}
+      if (h[0] === '#' && !a.dataset.ir) {{ e.preventDefault(); e.stopPropagation(); location.hash = h; }}
       else if (/^https:/.test(h)) {{ a.target = '_blank'; a.rel = 'noopener'; }}
     }});
     app({{ api: '/_functions/participante', pedirNascimento: {j(dados['pedirNascimento'])}, raiz, sinal: fim.signal, entrar: this.entrar, dica: this.getAttribute('dica') }});
