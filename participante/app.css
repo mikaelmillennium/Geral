@@ -146,6 +146,10 @@ input::placeholder{color:#75645F;font-weight:500}
 .guia li{position:relative;padding-left:24px}.guia li::before{content:"";position:absolute;left:2px;top:.5em;width:10px;height:10px;border-radius:50%;background:var(--ciano);border:2px solid var(--tinta)}
 
 /* contatos, passos, formulario */
+.grupo{display:flex;align-items:center;gap:16px;min-height:88px;padding:16px 20px;margin-bottom:20px;border:2px solid var(--tinta);border-radius:22px;background:#25D366;color:var(--tinta);box-shadow:6px 6px 0 var(--tinta);text-decoration:none;font-weight:600;line-height:1.35;transition:transform .15s,box-shadow .15s}
+.grupo:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--tinta)}.grupo:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--tinta)}
+.grupo b{display:block;font:400 30px/1.2 var(--cartaz);text-transform:uppercase}
+.zap{width:52px;height:52px;flex:none;fill:currentColor}
 .contatos{display:grid;gap:18px}
 .contatos h3{margin-bottom:12px}
 .pdfs{display:grid;gap:16px}

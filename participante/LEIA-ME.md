@@ -28,10 +28,12 @@ Edite `dados.json` (fora do git; o modelo é `dados-exemplo.json`), rode `python
 
 Enquanto a divisão dos ônibus não sai, `"onibus"` fica `[]` e o app e o PDF mostram "a definir". Quando sair, liste cada ônibus e o embarque: `[{ "n": 1, "embarque": "tijuca" }]`, com os locais de `"embarques"`. O número de cada pessoa vem da aba Ônibus da planilha.
 
+`"grupoLink"` é o convite do grupo do WhatsApp. Vazio, o botão "Entrar no grupo" abre uma conversa com o primeiro responsável.
+
 ## Testar
 
     python3 participante/empacotar.py
     node --test testes/participante.test.mjs
     node testes/participante.cjs
 
-`teste/index.html` é a página do site de teste, com pessoas inventadas. Ao atualizar, troque `@BASE@` pelo endereço do commit no jsDelivr e `@INTEGRIDADE@` pelo sha384 de `wix/public/retiro-participante.js`.
+`teste/index.html` é a página do site de teste, com pessoas inventadas. Ao atualizar, troque `@CONTATOS@` pela lista de contatos (não grave os telefones aqui), `@BASE@` pelo endereço do commit no jsDelivr e `@INTEGRIDADE@` pelo sha384 de `wix/public/retiro-participante.js`.

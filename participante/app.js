@@ -145,7 +145,7 @@ const TELAS = {
       <div class="fotos" tabindex="0" role="group" aria-label="Fotos do sítio">${[['aerea', 'Visto de cima'], ['toboagua', 'Toboágua'], ['noite', 'Noites no sítio'], ['salao', 'Salão das festas']].map(([k, t]) => `<figure><img src="${IMAGENS[k]}" width="600" height="450" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div>
       <div class="largo"><p>A volta é ${semana(D.fim)}, ${diaMes(D.fim)}, com saída do sítio prevista para as ${e(D.volta)}.</p></div></section>
     <section class="sec preto"><div class="largo"><h2>Para imprimir</h2><div class="pdfs"><button class="botao" data-pdf="guia">${ico('baixar')}Orientações em PDF</button><button class="botao branco" data-pdf="branco">${ico('baixar')}Autorização em branco</button></div><p class="msg" role="status"></p></div></section>
-    <section class="sec creme"><div class="largo"><h2>Fale com a gente</h2>${contatos()}<p style="margin-top:22px">${e(D.grupo)}</p></div></section>`;
+    <section class="sec creme"><div class="largo"><h2>Fale com a gente</h2>${grupo()}${contatos()}</div></section>`;
   }],
   onibus: ['Ônibus', () => {
     const o = meuOnibus();
@@ -161,7 +161,7 @@ const TELAS = {
   guia: ['Guia', () => `${topo('preto', 'Orientações', 'Leia tudo antes de viajar. Vale para todos, do embarque à volta.')}
     <section class="sec creme"><div class="largo guia">${D.guia.map(g => `<div class="cartao"><h2>${e(g.titulo)}</h2><ul>${g.itens.map(t => `<li>${e(t)}</li>`).join('')}</ul></div>`).join('')}</div></section>
     <section class="sec vermelho"><div class="largo"><h2>Leve no papel</h2><p style="margin-bottom:20px">O sinal no sítio pode falhar. Salve ou imprima todas as orientações.</p><button class="botao branco" data-pdf="guia">${ico('baixar')}Orientações em PDF</button><p class="msg" role="status"></p></div></section>
-    <section class="sec ciano"><div class="largo"><h2>Responsáveis</h2>${contatos()}</div></section>`],
+    <section class="sec ciano"><div class="largo"><h2>Responsáveis</h2>${grupo()}${contatos()}</div></section>`],
   menor: ['Menor', () => {
     const c = (id, rotulo, extra = '') => `<div><label for="a-${id}">${rotulo}</label><input id="a-${id}" name="${id}" autocomplete="off" ${extra}></div>`;
     return `${topo('ciano', 'Menor de 18?', 'A autorização assinada é obrigatória para viajar.')}
@@ -173,6 +173,12 @@ const TELAS = {
   }]
 };
 const contatos = (c = D.contatos) => `<div class="contatos">${c.map(c => `<div class="cartao" style="margin:0"><h3>${e(c.nome)}</h3><a class="botao branco" href="https://wa.me/55${c.tel.replace(/\D/g, '')}" aria-label="WhatsApp de ${e(c.nome)}, ${e(c.tel)}">WhatsApp ${e(c.tel)}</a></div>`).join('')}</div>`;
+const ZAP = '<svg class="zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
+// Com o convite em grupoLink, entra direto; sem ele, pede o convite ao primeiro responsavel.
+function grupo() {
+  const pedir = `https://wa.me/55${D.contatos[0].tel.replace(/\D/g, '')}?text=${encodeURIComponent(`Oi! Quero entrar no grupo do ${D.nome}.`)}`;
+  return `<a class="grupo" href="${e(D.grupoLink || pedir)}">${ZAP}<span><b>Entrar no grupo</b>${D.grupoLink ? 'Avisos do retiro no WhatsApp' : 'Peça o convite pelo WhatsApp'}</span></a>`;
+}
 const aba = () => { const h = location.hash.slice(1); return Object.hasOwn(TELAS, h) ? h : 'inicio'; };
 let atual = null;
 function desenhar(foco) {

@@ -11,11 +11,13 @@ const PESSOAS = {
   '52998224725': { nome: 'Beto', status: 'pendente', saldo: { pago: 0, falta: 779 } },
   '39053344705': { nome: 'Lia', status: 'cancelada' }
 };
+const CONTATOS = @CONTATOS@;
 let dados;
 document.querySelector('retiro-participante').entrar = async p => {
   const chave = p.chave || String(p.cpf).replace(/\D/g, ''), x = PESSOAS[chave];
   if (!x) return { status: 401, body: {} };
   dados = dados || await fetch(BASE + 'participante/dados-exemplo.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
+  dados.contatos = CONTATOS;
   return { status: 200, body: { chave, ...x, ...(x.status === 'confirmado' ? { dados } : { pagamento: dados.pagamento, contatos: dados.contatos }) } };
 };
 </script>
