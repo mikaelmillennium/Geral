@@ -66,7 +66,7 @@ function situacao(aviso = '') {
   barra('Trocar CPF');
   const el = $('#situacao'); el.hidden = false;
   el.innerHTML = `<section class="palco preto">${COROA}<div class="largo"><div class="ingresso apagado"><div><div class="cima">
-    <div class="linha1"><span class="marca">Puro &amp; Simples</span><span class="carimbo">${cancelada ? 'Cancelada' : 'Pendente'}</span></div>
+    <div class="linha1"><span class="marca">Puro &amp; Simples</span><span class="carimbo">Vaga ${cancelada ? 'cancelada' : 'pendente'}</span></div>
     <h1>${e(S.nome)}, sua inscrição está ${cancelada ? 'cancelada' : 'pendente'}</h1>
     <p>${cancelada ? 'Por isso as informações do retiro não aparecem aqui. Se não era para estar cancelada, fale com a gente.'
       : `Ainda não registramos nenhum pagamento seu. A inscrição só é confirmada com o sinal de ${e(p.sinal)}, e é isso que libera aqui as informações do retiro.`}</p></div></div></div>
@@ -134,7 +134,7 @@ const TELAS = {
     const o = meuOnibus(), feitos = itens().filter(i => S.mala[i.id]).length, l = D.local;
     const atalho = (h, t, p, ir) => `<li><a class="cartao" href="#${ir ? 'inicio' : h}"${ir ? ` data-ir="${h}"` : ''}><span class="bola">${ico(h)}</span><h3>${t}</h3><p>${p}</p></a></li>`;
     return `<section class="palco preto">${COROA}<div class="largo"><div class="ingresso"><div><div class="cima">
-      <div class="linha1"><span class="marca">Puro &amp; Simples</span><span class="carimbo">Confirmada</span></div>
+      <div class="linha1"><span class="marca">Puro &amp; Simples</span><span class="carimbo">Vaga confirmada</span></div>
       <h1>${S.nome ? `Oi, ${e(S.nome)}!` : 'Oi!'}</h1>
       <dl><div><dt>Quando</dt><dd>${+D.inicio.slice(8)} a ${diaMes(D.fim)}</dd></div><div><dt>Onde</dt><dd>${e(l.nome)}</dd></div><div><dt>Ônibus</dt><dd>${o ? 'Número ' + o.n : 'A definir'}</dd></div><div><dt>Saída</dt><dd>${semana(D.inicio).split('-')[0]}, ${e(D.saida)}</dd></div></dl></div>
       <div class="canhoto"><div class="relogio" id="relogio" role="timer" aria-label="Tempo até a saída"></div></div></div></div></div></section>
