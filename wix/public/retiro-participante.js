@@ -582,8 +582,15 @@ function pdfGuia(D, L) {
   ficha(X, t3, 'Onde', D.local.nome, D.local.cidade, BRANCO);
   ficha(X + t3 + V, t3, 'Chegue a partir das', D.chegada, `Sábado, ${diaMes(D.inicio)}`, CIANO);
   ficha(X + 2 * (t3 + V), t3, 'Os ônibus saem às', D.saida, 'No máximo, sem espera', VERMELHO);
-  y = secao('Embarque', 172);
-  if (D.local.endereco) { d.setFont('Montserrat', 'bold').setFontSize(9).setTextColor(...TINTA).text(`Sítio: ${D.local.endereco}`, X + 60, y - 6); }
+  let desce = 0;
+  if (D.local.endereco) {
+    desce = 7;
+    const t = 'Endereço do sítio: ', fim = `${D.local.endereco}, ${D.local.cidade}`;
+    d.setFont('Montserrat', 'bold').setFontSize(9).setTextColor(...TINTA).text(t, X, 171.5);
+    const w = d.getTextWidth(t); d.setFont('Montserrat', 'normal').text(fim, X + w, 171.5);
+    d.link(X, 167.5, w + d.getTextWidth(fim), 6, { url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([D.local.nome, fim].join(', ')) });
+  }
+  y = secao('Embarque', 172 + desce);
   for (const [i, o] of D.onibus.entries()) {
     const m = D.embarques[o.embarque], x = X + i * (t3 + V);
     const n = linhas(m.nome, t3 - 27, 9, 'bold'), r = linhas(m.rua, t3 - 27, 8.6);
@@ -792,7 +799,7 @@ const TELAS = {
     ${S.saldo ? `<section class="sec creme"><div class="largo"><h2>Seu pagamento</h2>${conta(D.pagamento)}</div></section>` : ''}
     <section class="sec ${S.saldo ? 'ciano' : 'creme'}"><div class="largo"><h2>Antes de viajar</h2><ul class="atalhos">
       ${atalho('guia', 'Orientações', 'Leia antes de viajar')}${atalho('mala', 'O que levar e não levar', feitos ? `${feitos} de ${itens().length} itens prontos` : 'Marque o que já separou')}${atalho('menor', 'Menor de 18?', 'Leve a autorização assinada')}${atalho('onibus', 'Embarque', o ? `Ônibus ${o.n}, às ${e(D.saida)}` : 'Locais, horários e regras')}</ul></div></section>
-    <section class="sec vermelho"><div class="largo"><h2>O sítio</h2><p><b>${e(l.nome)}</b>, ${e(l.cidade)}. ${l.endereco ? e(l.endereco) : 'O endereço completo aparece aqui assim que for confirmado.'}</p>${l.endereco ? `<a class="link" href="${e(mapa(l.nome, l.endereco, l.cidade))}">Ver no mapa</a>` : ''}</div>
+    <section class="sec vermelho"><div class="largo"><h2>O sítio</h2>${l.endereco ? `<p><b>${e(l.nome)}</b><br>${e(l.endereco)}<br>${e(l.cidade)}</p><a class="botao branco" style="margin-top:18px" href="${e(mapa(l.nome, l.endereco, l.cidade))}">Ver no mapa</a>` : `<p><b>${e(l.nome)}</b>, ${e(l.cidade)}. O endereço completo aparece aqui assim que for confirmado.</p>`}</div>
       <div class="fotos" tabindex="0" role="group" aria-label="Fotos do sítio">${[['aerea', 'Visto de cima'], ['toboagua', 'Toboágua'], ['noite', 'Noites no sítio'], ['salao', 'Salão das festas']].map(([k, t]) => `<figure><img src="${IMAGENS[k]}" width="600" height="450" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div>
       <div class="largo"><p>A volta é ${semana(D.fim)}, ${diaMes(D.fim)}, com saída do sítio prevista para as ${e(D.volta)}.</p></div></section>
     <section class="sec preto"><div class="largo"><h2>Para imprimir</h2><div class="pdfs"><button class="botao" data-pdf="guia">${ico('baixar')}Orientações em PDF</button><button class="botao branco" data-pdf="branco">${ico('baixar')}Autorização em branco</button></div><p class="msg" role="status"></p></div></section>

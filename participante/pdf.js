@@ -193,8 +193,15 @@ function pdfGuia(D, L) {
   ficha(X, t3, 'Onde', D.local.nome, D.local.cidade, BRANCO);
   ficha(X + t3 + V, t3, 'Chegue a partir das', D.chegada, `Sábado, ${diaMes(D.inicio)}`, CIANO);
   ficha(X + 2 * (t3 + V), t3, 'Os ônibus saem às', D.saida, 'No máximo, sem espera', VERMELHO);
-  y = secao('Embarque', 172);
-  if (D.local.endereco) { d.setFont('Montserrat', 'bold').setFontSize(9).setTextColor(...TINTA).text(`Sítio: ${D.local.endereco}`, X + 60, y - 6); }
+  let desce = 0;
+  if (D.local.endereco) {
+    desce = 7;
+    const t = 'Endereço do sítio: ', fim = `${D.local.endereco}, ${D.local.cidade}`;
+    d.setFont('Montserrat', 'bold').setFontSize(9).setTextColor(...TINTA).text(t, X, 171.5);
+    const w = d.getTextWidth(t); d.setFont('Montserrat', 'normal').text(fim, X + w, 171.5);
+    d.link(X, 167.5, w + d.getTextWidth(fim), 6, { url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([D.local.nome, fim].join(', ')) });
+  }
+  y = secao('Embarque', 172 + desce);
   for (const [i, o] of D.onibus.entries()) {
     const m = D.embarques[o.embarque], x = X + i * (t3 + V);
     const n = linhas(m.nome, t3 - 27, 9, 'bold'), r = linhas(m.rua, t3 - 27, 8.6);
