@@ -105,12 +105,39 @@ class AvancoApp extends HTMLElement {{
       else if (/^https?:/.test(h)) a.target = '_blank';
     }});
     app({{ ...BASE, raiz, rolo: caixa, sinal: fim.signal }});
+    if (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) this.toqueNoTopo(doc, caixa, raiz, fim.signal);
+  }}
+  // iPhone: tocar na barra do relogio leva ao topo so a pagina inteira, e aqui quem rola e a caixa do app.
+  // A pagina atras ganha uns poucos pixels de rolagem; quando o iPhone a leva a zero, a caixa sobe junto.
+  toqueNoTopo(doc, caixa, raiz, signal) {{
+    const calco = this.calco = document.createElement('div'), FOLGA = 12;
+    calco.setAttribute('aria-hidden', 'true');
+    calco.style.cssText = `position:absolute;left:0;top:0;width:1px;height:calc(100lvh + ${{FOLGA * 4}}px);visibility:hidden;pointer-events:none`;
+    document.body.appendChild(calco);
+    doc.style.overflow = 'hidden auto';
+    let quieto = Date.now() + 1500, dedo = false, t;
+    const armar = () => {{ if (!dedo && window.scrollY !== FOLGA) window.scrollTo({{ top: FOLGA, behavior: 'instant' }}); }};
+    const espera = ms => {{ quieto = Math.max(quieto, Date.now() + ms); }};
+    const op = {{ signal, passive: true, capture: true }};
+    window.addEventListener('touchstart', () => {{ dedo = true; }}, op);
+    for (const n of ['touchend', 'touchcancel']) window.addEventListener(n, e => {{ dedo = e.touches.length > 0; espera(700); clearTimeout(t); t = setTimeout(armar, 750); }}, op);
+    // O teclado e o giro da tela tambem mexem na rolagem da pagina: nao contam como toque no topo.
+    raiz.addEventListener('focusout', () => {{ espera(1200); clearTimeout(t); t = setTimeout(armar, 1250); }}, op);
+    window.addEventListener('resize', () => {{ espera(800); clearTimeout(t); t = setTimeout(armar, 850); }}, op);
+    window.addEventListener('scroll', e => {{
+      if (e.target !== document || window.scrollY > 0) return;
+      const digitando = raiz.activeElement && /^(TEXTAREA|INPUT)$/.test(raiz.activeElement.tagName);
+      if (!dedo && !digitando && Date.now() > quieto) caixa.scrollTo({{ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }});
+      if (!digitando) {{ clearTimeout(t); t = setTimeout(armar, 300); }}
+    }}, op);
+    setTimeout(armar, 300);
   }}
   disconnectedCallback() {{
     if (!this.caixa) return;
     this.fim.abort();
     this.caixa.remove();
     this.fontes.remove();
+    if (this.calco) this.calco.remove();
     this.caixa = null;
     this.vigiaIcone.disconnect();
     this.nomes.forEach(m => m.remove());

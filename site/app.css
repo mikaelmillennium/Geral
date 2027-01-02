@@ -128,9 +128,9 @@ textarea{display:block;width:100%;min-height:132px;padding:16px;border:1.5px sol
 .meses button[aria-pressed=true]{background:var(--noite);color:var(--marfim)}
 .dias{list-style:none;padding:0}
 .dias li{display:flex;align-items:center;border-bottom:1px solid var(--linha)}
-.dias a{flex:1;display:flex;gap:16px;align-items:baseline;padding:16px 0;text-decoration:none;min-height:56px}
+.dias a{flex:1;display:flex;gap:12px;align-items:baseline;padding:16px 0;text-decoration:none;min-height:56px}
 .dias a:hover b{text-decoration:underline}
-.dias span{width:62px;flex:none;color:var(--suave);font-variant-numeric:tabular-nums}
+.dias span{width:66px;white-space:nowrap;flex:none;color:var(--suave);font-variant-numeric:tabular-nums}
 .dias .agora{color:var(--tijolo);font-weight:700}
 .dias b{font-weight:600}
 .marca-dia{width:48px;height:48px;display:grid;place-items:center;flex:none;margin-right:-10px}
