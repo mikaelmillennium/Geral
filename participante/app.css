@@ -194,3 +194,11 @@ fieldset{border:0;padding:0;margin:0}fieldset+fieldset{margin-top:30px;padding-t
 @media(min-width:620px){.dias{grid-template-columns:1fr 1fr;align-items:start}.par,.pdfs,.contatos{grid-template-columns:1fr 1fr}.atalhos{grid-template-columns:repeat(3,1fr)}.sec{padding:68px 0}.ingresso dl{grid-template-columns:repeat(4,auto)}.ingresso .cima{padding:30px 36px}.canhoto{padding:0 36px}.coroa{right:-20%;width:110%}.faixa span{font-size:29px}}
 @media(prefers-reduced-motion:no-preference){.ingresso{animation:cai .6s var(--mola) both}@keyframes cai{from{transform:translateY(-26px) rotate(-4deg);opacity:0}}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* computador e tablet: menu no topo, preso ao rolar */
+@media(min-width:768px){
+#app:not([hidden]){display:flex;flex-direction:column}#app:not([hidden])~#rodape{padding-bottom:34px}
+#abas{order:-1;position:sticky;inset:0 auto auto;top:0;gap:6px;height:64px;align-items:center;padding:0 18px;border-top:0;border-bottom:3px solid var(--tinta)}
+#abas a{flex:0 0 auto;max-width:none;min-height:46px;flex-direction:row;justify-content:center;gap:9px;padding:0 16px;border-radius:99px;font-size:15px}
+#abas a:not([aria-current]):hover{background:var(--preto2)}#abas .ico{width:21px;height:21px}#abas a>span{display:inline}#abas a span+span{margin:0 0 0 -5px}
+.escolha{top:64px}#levar,#naolevar{scroll-margin-top:138px}#horarios,[data-fale]{scroll-margin-top:64px}
+}
