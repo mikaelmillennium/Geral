@@ -49,8 +49,13 @@ h2{font-size:1.25rem;font-weight:700}
 .topo .largo{position:relative}
 .marca{width:150px;margin-bottom:36px}
 .data{font-weight:600;margin-bottom:8px}
-.topo h1{font-size:clamp(2.25rem,10.5vw,4rem);max-width:12ch}
-.topo h1.curto{font-size:clamp(2rem,8vw,3rem);max-width:none}
+.topo h1{font-size:clamp(2rem,10.5vw,4rem)}
+.topo h1.curto{font-size:clamp(1.75rem,8vw,3rem)}
+.dias-nav{display:flex;align-items:center;gap:6px;margin-inline:-12px}
+.dias-nav h1{flex:1;min-width:0;text-align:center;font-size:clamp(1.625rem,9vw,3.5rem)}.dias-nav h1.curto{font-size:clamp(1.375rem,6.6vw,2.75rem)}
+.passo-dia{flex:none;width:44px;height:64px;display:grid;place-items:center;color:var(--marfim);border-radius:6px}
+.passo-dia .ico{width:36px;height:36px;stroke-width:2.6;color:inherit}
+@media(hover:hover){.passo-dia[href]:hover{background:rgba(244,241,234,.12)}}
 .quando{margin-top:12px;max-width:40ch}
 .acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .acoes .botao{flex:1 1 200px}
