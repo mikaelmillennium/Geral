@@ -18,6 +18,9 @@ O CPF vem da planilha de respostas do formulário. Mudou a planilha, muda o app 
 6. **Wix, editor com modo de desenvolvedor.** Em Backend, crie `participante.js` e `participante-dados.js` e atualize `http-functions.js`, com os arquivos da pasta `wix/`. Em Public > custom-elements, crie `retiro-participante.js` com `wix/public/retiro-participante.js`.
 7. Crie a página com o endereço `retiro-2027-participante`, adicione um elemento personalizado que use `retiro-participante.js` com a tag `retiro-participante` e esconda a página dos buscadores. Publique.
 8. Teste com um CPF confirmado e um pendente.
+9. Só depois que a página abrir, substitua `retiro-2027.js` pela versão atual de `wix/public/retiro-2027.js`: ela traz o botão **Acesso do participante** para a página pública. Publique.
+
+Não mexa em `Backend/retiro.js`: ele é da página pública e dos comprovantes.
 
 ## Mudar o conteúdo
 

@@ -89,3 +89,8 @@ export async function post_participante(request) {
     return response({ status: 500, headers: cabecalho, body: JSON.stringify({ erro: 'servidor' }) });
   }
 }
+
+// Página do retiro (Backend > retiro.js).
+import { lerRetiro, guardarComprovante } from 'backend/retiro.js';
+export function get_retiro() { return lerRetiro(); }
+export function post_comprovante(request) { return guardarComprovante(request); }
