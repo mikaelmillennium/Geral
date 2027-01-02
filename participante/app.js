@@ -140,7 +140,7 @@ const TELAS = {
     ${faixa(FAIXA)}
     ${S.saldo ? `<section class="sec creme"><div class="largo"><h2>Seu pagamento</h2>${conta(D.pagamento)}</div></section>` : ''}
     <section class="sec ${S.saldo ? 'ciano' : 'creme'}"><div class="largo"><h2>Antes de viajar</h2><ul class="atalhos">
-      ${atalho('guia', 'Orientações', 'Leia antes de viajar')}${atalho('mala', 'O que levar', feitos ? `${feitos} de ${itens().length} itens prontos` : 'Marque o que já separou')}${atalho('menor', 'Menor de 18?', 'Leve a autorização assinada')}${atalho('onibus', 'Embarque', o ? `Ônibus ${o.n}, às ${e(D.saida)}` : 'Locais, horários e regras')}</ul></div></section>
+      ${atalho('guia', 'Orientações', 'Leia antes de viajar')}${atalho('mala', 'O que levar e não levar', feitos ? `${feitos} de ${itens().length} itens prontos` : 'Marque o que já separou')}${atalho('menor', 'Menor de 18?', 'Leve a autorização assinada')}${atalho('onibus', 'Embarque', o ? `Ônibus ${o.n}, às ${e(D.saida)}` : 'Locais, horários e regras')}</ul></div></section>
     <section class="sec vermelho"><div class="largo"><h2>O sítio</h2><p><b>${e(l.nome)}</b>, ${e(l.cidade)}. ${l.endereco ? e(l.endereco) : 'O endereço completo aparece aqui assim que for confirmado.'}</p>${l.endereco ? `<a class="link" href="${e(mapa(l.nome, l.endereco, l.cidade))}">Ver no mapa</a>` : ''}</div>
       <div class="fotos" tabindex="0" role="group" aria-label="Fotos do sítio">${[['aerea', 'Visto de cima'], ['toboagua', 'Toboágua'], ['noite', 'Noites no sítio'], ['salao', 'Salão das festas']].map(([k, t]) => `<figure><img src="${IMAGENS[k]}" width="600" height="450" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div>
       <div class="largo"><p>A volta é ${semana(D.fim)}, ${diaMes(D.fim)}, com saída do sítio prevista para as ${e(D.volta)}.</p></div></section>
@@ -155,9 +155,10 @@ const TELAS = {
     <section class="sec preto"><div class="largo"><h2>Regras</h2><ul class="regras">${D.regrasOnibus.map(t => `<li>${ico('certo')}<span>${e(t)}</span></li>`).join('')}</ul></div></section>
     <section class="sec vermelho"><div class="largo"><h2>A volta</h2><p>${umDia(D.fim)}, com saída do sítio prevista para as ${e(D.volta)}${o ? `. O ônibus ${o.n} volta para a ${e(D.embarques[o.embarque].nome)}` : ''}.</p></div></section>`;
   }],
-  mala: ['O que levar', () => `${topo('vermelho', 'O que levar', 'Leve somente o necessário. As marcas ficam salvas neste aparelho.', '<div class="progresso"><i></i></div><p class="feitos" role="status"></p>')}
-    <section class="sec creme"><div class="largo mala">${D.levar.map(g => `<div class="cartao"><h3>${e(g.grupo)}</h3>${g.itens.map(i => `<label><input type="checkbox" data-item="${e(i.id)}"${S.mala[i.id] ? ' checked' : ''}><span>${e(i.t)}${i.obs ? `<small>${e(i.obs)}</small>` : ''}</span></label>`).join('')}</div>`).join('')}</div></section>
-    <section class="sec preto"><div class="largo"><h2>Não leve</h2><ul class="regras nao">${D.naoLevar.map(t => `<li>${ico('x')}<span>${e(t)}</span></li>`).join('')}</ul></div></section>`],
+  mala: ['<span>O que levar</span><span>e não levar</span>', () => `${topo('vermelho', 'O que levar e não levar', 'Leve somente o necessário. As marcas ficam salvas neste aparelho.', '<div class="progresso"><i></i></div><p class="feitos" role="status"></p>')}
+    <div class="escolha" role="group" aria-label="Ir para a lista"><div><button data-ir="levar">${ico('certo')}Levar</button><button data-ir="naolevar">${ico('x')}Não levar</button></div></div>
+    <section class="sec creme" id="levar" tabindex="-1"><div class="largo mala"><h2>O que levar</h2>${D.levar.map(g => `<div class="cartao"><h3>${e(g.grupo)}</h3>${g.itens.map(i => `<label><input type="checkbox" data-item="${e(i.id)}"${S.mala[i.id] ? ' checked' : ''}><span>${e(i.t)}${i.obs ? `<small>${e(i.obs)}</small>` : ''}</span></label>`).join('')}</div>`).join('')}</div></section>
+    <section class="sec preto" id="naolevar" tabindex="-1"><div class="largo"><h2>O que não levar</h2><ul class="regras nao">${D.naoLevar.map(t => `<li>${ico('x')}<span>${e(t)}</span></li>`).join('')}</ul></div></section>`],
   guia: ['Guia', () => `${topo('preto', 'Orientações', 'Leia tudo antes de viajar. Vale para todos, do embarque à volta.')}
     <section class="sec creme"><div class="largo guia">${D.guia.map(g => `<div class="cartao"><h2>${e(g.titulo)}</h2><ul>${g.itens.map(t => `<li>${e(t)}</li>`).join('')}</ul></div>`).join('')}</div></section>
     <section class="sec vermelho"><div class="largo"><h2>Leve no papel</h2><p style="margin-bottom:20px">O sinal no sítio pode falhar. Salve ou imprima todas as orientações.</p><button class="botao branco" data-pdf="guia">${ico('baixar')}Orientações em PDF</button><p class="msg" role="status"></p></div></section>
@@ -187,10 +188,17 @@ function desenhar(foco) {
   $('#tela').innerHTML = TELAS[atual][1]();
   $('#abas').innerHTML = Object.entries(TELAS).map(([k, [n]]) => `<a href="#${k}"${k === atual ? ' aria-current="page"' : ''}>${ico(k)}${n}</a>`).join('');
   if (atual === 'inicio') relogio();
-  if (atual === 'mala') contar();
+  if (atual === 'mala') { contar(); marcarLista(); }
   if (atual === 'menor') { mascara($('#a-cpf'), CPF); mascara($('#a-nascimento'), DATA); }
   if (foco) { scrollTo(0, 0); $('#tela').focus({ preventScroll: true }); }
 }
+// Acende o botao da lista que esta na tela.
+function marcarLista() {
+  const n = atual === 'mala' && $('#naolevar'); if (!n) return;
+  const nao = n.getBoundingClientRect().top < innerHeight * .45;
+  for (const b of R.querySelectorAll('[data-ir]')) b.toggleAttribute('aria-current', (b.dataset.ir === 'naolevar') === nao);
+}
+addEventListener('scroll', marcarLista, { passive: true, signal: CONFIG.sinal });
 function contar() {
   const t = itens(), n = t.filter(i => S.mala[i.id]).length;
   $('.progresso i').style.width = n / t.length * 100 + '%';
@@ -243,6 +251,7 @@ async function gerarPdf(tipo, botao) {
 R.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
   if (b.dataset.pdf) { ev.preventDefault(); gerarPdf(b.dataset.pdf, b); }
+  else if (b.dataset.ir) { const s = $('#' + b.dataset.ir); s.focus({ preventScroll: true }); s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
   else if (b.id === 'copiar') copiarPix();
   else if (b.id === 'verificar') { b.disabled = true; b.textContent = 'Verificando…'; conferir(true); }
   else if (b.id === 'sair') { esquecer(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); mostrarEntrada(); scrollTo(0, 0); }

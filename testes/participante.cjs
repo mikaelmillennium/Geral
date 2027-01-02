@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),pat
 const W=path.join(__dirname,'../wix/'),F=process.argv[2],JS=fs.readFileSync(W+'public/retiro-participante.js');
 const DADOS=JSON.parse(fs.readFileSync(W+'participante-dados.js','utf8').replace(/^[\s\S]*?RETIRO = /,'').replace(/;\s*$/,''));
 const HTML='<!DOCTYPE html><meta charset=utf-8><meta name=viewport id=wixMobileViewport content="width=320, user-scalable=yes"><base href="/"><style>html{font-size:10px}*{color:red}div{font-size:40px;border:9px solid red}</style><header>Menu do site</header><div style="height:3000px;transform:translateZ(0)"><retiro-participante></retiro-participante></div><script type=module src=/app.js></script>';
-let status='pendente',cai=false,saldo={pago:0,falta:779};
+const innerAltura=844;let status='pendente',cai=false,saldo={pago:0,falta:779};
 const s=http.createServer(async(q,r)=>{if(q.url==='/app.js'){r.writeHead(200,{'content-type':'text/javascript'});return r.end(JS)}
  if(q.url==='/_functions/participante'){let t='';for await(const c of q)t+=c;const p=JSON.parse(t),ok=p.chave==='chave-de-teste'||p.cpf==='111.444.777-35',b={status,chave:'chave-de-teste',nome:'Ana',igreja:'INV TIJUCA'};
   r.writeHead(cai?500:ok?200:401,{'content-type':'application/json'});return r.end(JSON.stringify(cai||!ok?{}:status==='confirmado'?{...b,onibus:3,saldo,dados:DADOS}:{...b,saldo,pagamento:DADOS.pagamento,contatos:DADOS.contatos}))}
@@ -32,6 +32,8 @@ const s=http.createServer(async(q,r)=>{if(q.url==='/app.js'){r.writeHead(200,{'c
  assert(!(await p.evaluate(()=>localStorage.retiro2027)).includes('Aparecida'));
  await f.locator('#abas').getByText('Guia',{exact:true}).click();await pdf('[data-pdf=guia]','guia');
  await f.locator('#abas').getByText('O que levar',{exact:true}).click();await f.locator('[data-item=biblia]').check();
+ await f.locator('[data-ir=naolevar]').click();await f.locator('[data-ir=naolevar][aria-current]').waitFor();assert((await f.locator('#naolevar').boundingBox()).y<innerAltura/2);assert((await f.locator('.escolha').boundingBox()).y<1);
+ await f.locator('[data-ir=levar]').click();await f.locator('[data-ir=levar][aria-current]').waitFor();
  // sem internet vale o guardado; se voltar a pendente, o conteudo guardado some
  cai=true;await p.reload();await f.getByText('1 de ').first().waitFor();cai=false;
  status='pendente';await p.reload();await f.getByText('risco de ser cancelada').waitFor();await nada();
