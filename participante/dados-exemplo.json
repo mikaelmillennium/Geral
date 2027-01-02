@@ -86,14 +86,9 @@
       "grupo": "Festas",
       "itens": [
         {
-          "id": "country",
-          "t": "Roupa para a Festa Country",
-          "obs": "Prepare o chapéu, a camisa xadrez e a bota"
-        },
-        {
-          "id": "ondeusar",
-          "t": "Roupa para a Festa “Não tenho onde usar isso”",
-          "obs": "Aquela esquecida no fundo do armário: chegou o dia!"
+          "id": "festas",
+          "t": "Roupa para as festas",
+          "obs": "Temas a definir"
         }
       ]
     },
