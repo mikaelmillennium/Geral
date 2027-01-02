@@ -24,10 +24,12 @@ Não mexa em `Backend/retiro.js`: ele é da página pública e dos comprovantes.
 
 ## Mudar o conteúdo
 
-Edite `dados.json` (fora do git; o modelo é `dados-exemplo.json`), rode `python3 participante/empacotar.py` e cole de novo `wix/participante-dados.js`. Com `"rascunho": false` somem o aviso do app e a marca dos PDFs. Com `"pedirNascimento": true` a entrada pede também a data de nascimento; nesse caso cole também `retiro-participante.js`.
+Edite `dados.json` (fora do git; o modelo é `dados-exemplo.json`), rode `python3 participante/empacotar.py` e cole de novo `wix/participante-dados.js`. Com `"pedirNascimento": true` a entrada pede também a data de nascimento; nesse caso cole também `retiro-participante.js`.
 
 ## Testar
 
     python3 participante/empacotar.py
     node --test testes/participante.test.mjs
     node testes/participante.cjs
+
+`teste/` é o servidor do site de teste, com pessoas inventadas: junta `teste/entry.mjs`, `wix/participante.js` e os dados em `server/`, e a página em `client/`.

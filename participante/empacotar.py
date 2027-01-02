@@ -23,7 +23,9 @@ jspdf, n = re.subn(r'require\("(?:html2canvas|dompurify|canvg)"\)', 'null', le('
 assert n == 3, n
 jspdf = re.sub(r'\n?//# sourceMappingURL=.*', '', jspdf)
 imagens = {'coroa': uri('coroa.webp', 'image/webp'), **{f.stem: uri(f'fotos/{f.name}', 'image/webp') for f in sorted((P / 'fotos').glob('*.webp'))}}
-nucleo = f"""const IMAGENS = {j(imagens)};
+b64 = lambda n: base64.b64encode((P / 'fontes' / n).read_bytes()).decode()
+fontes_pdf = {'anton': b64('pdf-anton.ttf'), 'texto': b64('pdf-montserrat-500.ttf'), 'forte': b64('pdf-montserrat-800.ttf')}
+nucleo = f"""const IMAGENS = {j(imagens)}, FONTES_PDF = {j(fontes_pdf)};
 const jspdf = (() => {{ const exports = {{}}, module = {{ exports }}; let define;
 {jspdf}
 return exports; }})();
@@ -73,7 +75,7 @@ class Retiro extends HTMLElement {{
       if (h[0] === '#') {{ e.preventDefault(); e.stopPropagation(); location.hash = h; }}
       else if (/^https:/.test(h)) {{ a.target = '_blank'; a.rel = 'noopener'; }}
     }});
-    app({{ api: '/_functions/participante', pedirNascimento: {j(dados['pedirNascimento'])}, raiz, sinal: fim.signal }});
+    app({{ api: this.getAttribute('api') || '/_functions/participante', pedirNascimento: {j(dados['pedirNascimento'])}, raiz, sinal: fim.signal, dica: this.getAttribute('dica') }});
   }}
   disconnectedCallback() {{
     if (!this.caixa) return;

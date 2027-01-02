@@ -20,7 +20,7 @@ const I = {
   guia: '<path d="M4 4h16v13H9l-5 4z"/><path d="M8 9h8M8 13h5"/>',
   menor: '<path d="M6 2h8l5 5v15H6z"/><path d="M9 17c2-4 3-4 3-1s2 1 4 0M9 9h3"/>',
   certo: '<path d="m5 13 4 4L19 7"/>',
-  seta: '<path d="m6 9 6 6 6-6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
   baixar: '<path d="M12 3v12M7 11l5 5 5-5M4 21h16"/>'
 }, ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
@@ -45,7 +45,7 @@ function cpfValido(c) {
   return dv(9) === +c[9] && dv(10) === +c[10];
 }
 function mostrarEntrada(erro = '') {
-  $('#app').hidden = $('#situacao').hidden = true; $('#entrada').hidden = false; $('#erro').textContent = erro;
+  $('#app').hidden = $('#situacao').hidden = $('#barra').hidden = true; $('#entrada').hidden = false; $('#erro').textContent = erro;
   $('#faixa-entrada').innerHTML = faixa(FAIXA);
   $('#campo-nasc').hidden = !CONFIG.pedirNascimento;
   $('#dica').textContent = CONFIG.dica || 'Se o seu CPF não for encontrado, fale com o líder da sua igreja.';
@@ -62,6 +62,7 @@ function esquecer() { try { localStorage.removeItem(CH); } catch { /* nada guard
 function situacao(aviso = '') {
   const p = S.pagamento, cancelada = S.status === 'cancelada';
   $('#entrada').hidden = $('#app').hidden = true; $('#tela').innerHTML = '';
+  barra('Entrar com outro CPF');
   const el = $('#situacao'); el.hidden = false;
   el.innerHTML = `<section class="palco preto">${COROA}<div class="largo"><div class="ingresso apagado"><div><div class="cima">
     <div class="linha1"><span class="marca">Puro &amp; Simples</span><span class="carimbo">${cancelada ? 'Cancelada' : 'Pendente'}</span></div>
@@ -74,8 +75,9 @@ function situacao(aviso = '') {
     <div class="pdfs"><button class="botao" id="copiar">Copiar chave Pix</button><a class="botao branco" href="${e(p.comprovante)}">Enviar comprovante</a></div><p class="msg" id="copiado" role="status"></p><p>${e(p.cartao)}</p></div></div></section>`}
   <section class="sec vermelho"><div class="largo"><h2>${cancelada ? 'Fale com a gente' : 'Já pagou?'}</h2>${cancelada ? '' : '<p style="margin-bottom:20px">O pagamento pode ainda não ter sido registrado. Verifique de novo ou fale com um dos responsáveis.</p>'}
     <button class="botao branco" id="verificar">Verificar de novo</button><p class="msg" id="aviso" role="status">${e(aviso)}</p>
-    ${contatos(S.contatos)}<button class="link" id="sair">Entrar com outro CPF</button></div></section>`;
+    ${contatos(S.contatos)}</div></section>`;
 }
+function barra(texto) { $('#barra').hidden = false; $('#sair').textContent = texto; $('#barra img').src = $('#logo').src; }
 const mostrar = () => S.status === 'confirmado' ? abrir() : (situacao(), scrollTo(0, 0), $('#situacao').focus({ preventScroll: true }));
 mascara($('#cpf'), CPF); mascara($('#nasc'), DATA);
 $('#login').addEventListener('submit', async ev => {
@@ -127,12 +129,12 @@ const TELAS = {
       <div class="canhoto"><div class="relogio" id="relogio" role="timer" aria-label="Tempo até a saída"></div></div></div></div></div></section>
     ${faixa(FAIXA)}
     <section class="sec creme"><div class="largo"><h2>Antes de viajar</h2><ul class="atalhos">
-      ${atalho('mala', 'Arrume a mala', feitos ? `${feitos} de ${itens().length} itens prontos` : 'Marque o que já separou')}${atalho('menor', 'Menor de 18?', 'Leve a autorização assinada')}${atalho('onibus', 'Embarque', o ? `Ônibus ${o.n}, às ${e(D.saida)}` : 'Locais, horários e regras')}${atalho('guia', 'Orientações', 'Piscina, celular, saúde')}</ul></div></section>
+      ${atalho('guia', 'Orientações', 'Leia antes de viajar')}${atalho('mala', 'Arrume a mala', feitos ? `${feitos} de ${itens().length} itens prontos` : 'Marque o que já separou')}${atalho('menor', 'Menor de 18?', 'Leve a autorização assinada')}${atalho('onibus', 'Embarque', o ? `Ônibus ${o.n}, às ${e(D.saida)}` : 'Locais, horários e regras')}</ul></div></section>
     <section class="sec vermelho"><div class="largo"><h2>O sítio</h2><p><b>${e(l.nome)}</b>, ${e(l.cidade)}. ${l.endereco ? e(l.endereco) : 'O endereço completo aparece aqui assim que for confirmado.'}</p>${l.endereco ? `<a class="link" href="${e(mapa(l.nome, l.endereco, l.cidade))}">Ver no mapa</a>` : ''}</div>
       <div class="fotos" tabindex="0" role="group" aria-label="Fotos do sítio">${[['aerea', 'Visto de cima'], ['toboagua', 'Toboágua'], ['noite', 'Noites no sítio'], ['salao', 'Salão das festas']].map(([k, t]) => `<figure><img src="${IMAGENS[k]}" width="600" height="450" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div>
       <div class="largo"><p>A volta é ${semana(D.fim)}, ${diaMes(D.fim)}, com saída do sítio prevista para as ${e(D.volta)}.</p></div></section>
     <section class="sec preto"><div class="largo"><h2>Para imprimir</h2><div class="pdfs"><button class="botao" data-pdf="guia">${ico('baixar')}Orientações em PDF</button><button class="botao branco" data-pdf="branco">${ico('baixar')}Autorização em branco</button></div><p class="msg" role="status"></p></div></section>
-    <section class="sec ciano"><div class="largo"><h2>Fale com a gente</h2>${contatos()}<p style="margin-top:22px">${e(D.grupo)}</p><button class="link" id="sair">Sair deste aparelho</button></div></section>`;
+    <section class="sec ciano"><div class="largo"><h2>Fale com a gente</h2>${contatos()}<p style="margin-top:22px">${e(D.grupo)}</p></div></section>`;
   }],
   onibus: ['Ônibus', () => {
     const o = meuOnibus();
@@ -145,8 +147,8 @@ const TELAS = {
   mala: ['Mala', () => `${topo('vermelho', 'Sua mala', 'Leve somente o necessário. As marcas ficam salvas neste aparelho.', '<div class="progresso"><i></i></div><p class="conta" role="status"></p>')}
     <section class="sec creme"><div class="largo mala">${D.levar.map(g => `<div class="cartao"><h3>${e(g.grupo)}</h3>${g.itens.map(i => `<label><input type="checkbox" data-item="${e(i.id)}"${S.mala[i.id] ? ' checked' : ''}><span>${e(i.t)}${i.obs ? `<small>${e(i.obs)}</small>` : ''}</span></label>`).join('')}</div>`).join('')}</div></section>
     <section class="sec preto"><div class="largo"><h2>Não leve</h2><ul class="regras nao">${D.naoLevar.map(t => `<li>${ico('x')}<span>${e(t)}</span></li>`).join('')}</ul></div></section>`],
-  guia: ['Guia', () => `${topo('preto', 'Orientações', 'Toque em um assunto para abrir.')}
-    <section class="sec creme"><div class="largo guia">${D.guia.map((g, i) => `<details class="cartao"${i ? '' : ' open'}><summary>${e(g.titulo)}${ico('seta')}</summary><ul>${g.itens.map(t => `<li>${e(t)}</li>`).join('')}</ul></details>`).join('')}</div></section>
+  guia: ['Guia', () => `${topo('preto', 'Orientações', 'Leia tudo antes de viajar. Vale para todos, do embarque à volta.')}
+    <section class="sec creme"><div class="largo guia">${D.guia.map(g => `<div class="cartao"><h2>${e(g.titulo)}</h2><ul>${g.itens.map(t => `<li>${e(t)}</li>`).join('')}</ul></div>`).join('')}</div></section>
     <section class="sec vermelho"><div class="largo"><h2>Leve no papel</h2><p style="margin-bottom:20px">O sinal no sítio pode falhar. Salve ou imprima todas as orientações.</p><button class="botao branco" data-pdf="guia">${ico('baixar')}Orientações em PDF</button><p class="msg" role="status"></p></div></section>
     <section class="sec ciano"><div class="largo"><h2>Responsáveis</h2>${contatos()}</div></section>`],
   menor: ['Menor', () => {
@@ -178,7 +180,7 @@ function contar() {
   $('.conta').textContent = n === t.length ? 'Mala pronta!' : `${n} de ${t.length} itens prontos`;
 }
 function abrir() {
-  $('#entrada').hidden = $('#situacao').hidden = true; $('#situacao').innerHTML = ''; $('#app').hidden = false; $('#rascunho').hidden = !D.rascunho; desenhar(true);
+  $('#entrada').hidden = $('#situacao').hidden = true; $('#situacao').innerHTML = ''; $('#app').hidden = false; barra('Sair'); desenhar(true);
 }
 
 /* PDF */
@@ -187,7 +189,18 @@ async function carregarLogos() {
   if (logos) return logos;
   const img = $('#logo'); await img.decode();
   const pintar = cor => { const c = document.createElement('canvas'); c.width = 640; c.height = 154; const g = c.getContext('2d'); g.drawImage(img, 0, 0, 640, 154); g.globalCompositeOperation = 'source-in'; g.fillStyle = cor; g.fillRect(0, 0, 640, 154); return c.toDataURL('image/png'); };
-  return logos = { branco: pintar('#FFF'), escuro: pintar('#111') };
+  // A arte da capa perde a borda no papel da pagina; para o branco, o papel vira branco por divisao.
+  const capa = $('#capa'); await capa.decode();
+  const arte = papel => {
+    const c = document.createElement('canvas'), w = c.width = 1000, h = c.height = 714, g = c.getContext('2d'); g.drawImage(capa, 0, 0, w, h);
+    const q = g.getImageData(0, 0, w, h), p = q.data, M = 70;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+      const k = Math.min(1, x / M, y / M, (w - 1 - x) / M, (h - 1 - y) / M);
+      for (let j = 0; j < 3; j++) { const v = Math.min(255, p[i + j] / PAPEL[j] * 255 * 1.02); p[i + j] = (v * k + 255 * (1 - k)) * papel[j] / 255; }
+    }
+    g.putImageData(q, 0, 0); return c.toDataURL('image/jpeg', .88);
+  };
+  return logos = { escuro: pintar('#111'), arte: arte(PAPEL), arteBranca: arte(BRANCO) };
 }
 async function baixar(nome, blob) {
   if (CONFIG.salvar) return CONFIG.salvar(nome, blob);
@@ -236,7 +249,7 @@ async function conferir(pedido) {
     aceitar(r.body);
     if (S.status !== era) mostrar();
     else if (S.status !== 'confirmado') situacao(!pedido ? '' : S.status === 'pendente' ? 'Ainda não há pagamento registrado.' : 'A inscrição continua cancelada.');
-    else if (JSON.stringify(S) !== antes && atual !== 'menor') { $('#rascunho').hidden = !D.rascunho; desenhar(); }
+    else if (JSON.stringify(S) !== antes && atual !== 'menor') desenhar();
   } else if (r.status === 401) { esquecer(); mostrarEntrada('Entre de novo com o seu CPF.'); }
   else if (pedido) situacao('Não deu para verificar agora. Tente de novo em alguns minutos.');
 }
