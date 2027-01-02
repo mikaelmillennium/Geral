@@ -13,6 +13,8 @@ const s=http.createServer((q,r)=>{const u=q.url;if(u==='/app.js'){r.writeHead(20
  await p.goto(`http://localhost:${s.address().port}/avanco-app`);let f=p.locator('#avanco-2027');const foto=n=>F&&p.screenshot({path:`${F}/wix-${n}.png`});
  await f.locator('#tela h1').waitFor({state:'attached'});await p.waitForLoadState('load');await p.clock.runFor(200);await p.waitForFunction(()=>innerWidth===390);assert.equal(await f.evaluate(e=>getComputedStyle(e).backgroundColor+getComputedStyle(e.shadowRoot.querySelector('.corpo')).fontSize),'rgb(244, 241, 234)16px');assert.deepEqual(await f.evaluate(e=>[e.getBoundingClientRect().width,e.getBoundingClientRect().height,document.elementFromPoint(20,10).id]),[390,844,'avanco-2027']);assert.equal(await p.locator('iframe').count(),0);await foto('abertura');
  await f.locator('#comecar').click();await p.clock.runFor(900);await foto('hoje');
+ // quem rola e a pagina inteira (no iPhone, o toque na barra do relogio depende disso), sem nada do site embaixo nem rolagem lateral
+ assert.deepEqual(await p.evaluate(()=>{const c=document.querySelector('#avanco-2027'),d=document.scrollingElement;scrollTo(0,300);const r=[scrollY,c.scrollTop,d.scrollHeight===c.offsetHeight,d.scrollWidth];scrollTo(0,0);return r}),[300,0,true,390]);
  const h=await f.locator('#tela h1').textContent();
  await f.locator('#ler').click();await f.locator('#corpo sup').waitFor();assert.match(await f.locator('#corpo').textContent(),/NAA/);
  await p.evaluate(()=>history.back());await f.locator('#lido').waitFor();assert.equal(await f.locator('#tela h1').textContent(),h);

@@ -27,7 +27,10 @@ for de, para in ((':root{', ':host{'), ('\nhtml{', '\n:host{'), ('\nbody{', '\n.
 # O tamanho de "rem" viria da pagina do Wix: vira px (1rem = 16px).
 css = re.sub(r'(\d*\.?\d+)rem\b', lambda m: f'{float(m[1]) * 16:g}px', css)
 # O CSS do site vence o :host, por isso o que importa aqui leva !important.
-css = ':host{all:initial;background:#F4F1EA!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden auto!important;overscroll-behavior:contain;display:block!important;z-index:2147483647!important}\n' + css
+css = ':host{all:initial;background:#F4F1EA!important;position:relative!important;width:100%!important;height:auto!important;min-height:100vh!important;min-height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;overflow:visible!important;overflow-x:clip!important;display:block!important;z-index:2147483647!important}\n' + css
+# Quem rola e a pagina inteira, como num site comum: so assim o iPhone leva ao topo ao tocar na barra do relogio.
+pagina = ('html,body{overflow:visible!important;height:auto!important;min-height:0!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;position:static!important;transform:none!important;background:#F4F1EA!important;scroll-behavior:auto!important}'
+          'html{scroll-padding-top:72px!important}body>:not(#avanco-2027){display:none!important}')
 corpo = re.search(r'<body>(.*?)<noscript>', le('index.html'), re.S)[1]
 corpo = re.sub(r'src="(img/[^"]+)"', lambda m: f'src="{uri(m[1])}"', corpo)
 j = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':')).replace(chr(0x2028), '').replace(chr(0x2029), '')
@@ -35,6 +38,7 @@ def gerar(tag, config, corpo, css):
     js = f"""// Avanço 2027. Gerado por ferramentas/empacotar.py; não edite à mão.
 // No Wix: Public > custom-elements > {tag}.js, tag "{tag}".
 const FONTES = {j(fontes)};
+const PAGINA = {j(pagina)};
 const ESTILO = {j(css)};
 const CORPO = {j(corpo)};
 const BASE = {j(config)};
@@ -46,19 +50,17 @@ function app(CONFIG) {{
 class AvancoApp extends HTMLElement {{
   connectedCallback() {{
     if (this.caixa) return;
-    const doc = document.documentElement, caixa = this.caixa = document.createElement('div'), fim = this.fim = new AbortController();
+    const caixa = this.caixa = document.createElement('div'), fim = this.fim = new AbortController();
     caixa.id = 'avanco-2027';
     caixa.lang = 'pt-BR';
     const raiz = caixa.attachShadow({{ mode: 'open' }});
     raiz.innerHTML = '<style>' + ESTILO + '</style><div class="corpo">' + CORPO + '</div>';
     this.fontes = document.createElement('style');
-    this.fontes.textContent = FONTES;
+    this.fontes.textContent = FONTES + PAGINA;
     document.head.appendChild(this.fontes);
     document.body.appendChild(caixa);
-    // Camada do topo do navegador: cobre o menu do site, qualquer que seja a ordem dele.
-    if (caixa.showPopover) {{ caixa.popover = 'manual'; caixa.showPopover(); }}
-    this.rolagem = doc.style.overflow;
-    doc.style.overflow = 'hidden';
+    this.rolagem = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
     // No celular o Wix fixa a pagina em 320 px; o app usa a largura real do aparelho.
     // Ele refaz esse valor depois de carregar, dai a vigia (com limite, para nunca brigar sem fim).
     const meta = () => document.querySelector('meta#wixMobileViewport'), certo = 'width=device-width, initial-scale=1, viewport-fit=cover';
@@ -104,40 +106,13 @@ class AvancoApp extends HTMLElement {{
       if (h[0] === '#') {{ e.preventDefault(); e.stopPropagation(); location.hash = h; }}
       else if (/^https?:/.test(h)) a.target = '_blank';
     }});
-    app({{ ...BASE, raiz, rolo: caixa, sinal: fim.signal }});
-    if (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) this.toqueNoTopo(doc, caixa, raiz, fim.signal);
-  }}
-  // iPhone: tocar na barra do relogio leva ao topo so a pagina inteira, e aqui quem rola e a caixa do app.
-  // A pagina atras ganha uns poucos pixels de rolagem; quando o iPhone a leva a zero, a caixa sobe junto.
-  toqueNoTopo(doc, caixa, raiz, signal) {{
-    const calco = this.calco = document.createElement('div'), FOLGA = 12;
-    calco.setAttribute('aria-hidden', 'true');
-    calco.style.cssText = `position:absolute;left:0;top:0;width:1px;height:calc(100lvh + ${{FOLGA * 4}}px);visibility:hidden;pointer-events:none`;
-    document.body.appendChild(calco);
-    doc.style.overflow = 'hidden auto';
-    let quieto = Date.now() + 1500, dedo = false, t;
-    const armar = () => {{ if (!dedo && window.scrollY !== FOLGA) window.scrollTo({{ top: FOLGA, behavior: 'instant' }}); }};
-    const espera = ms => {{ quieto = Math.max(quieto, Date.now() + ms); }};
-    const op = {{ signal, passive: true, capture: true }};
-    window.addEventListener('touchstart', () => {{ dedo = true; }}, op);
-    for (const n of ['touchend', 'touchcancel']) window.addEventListener(n, e => {{ dedo = e.touches.length > 0; espera(700); clearTimeout(t); t = setTimeout(armar, 750); }}, op);
-    // O teclado e o giro da tela tambem mexem na rolagem da pagina: nao contam como toque no topo.
-    raiz.addEventListener('focusout', () => {{ espera(1200); clearTimeout(t); t = setTimeout(armar, 1250); }}, op);
-    window.addEventListener('resize', () => {{ espera(800); clearTimeout(t); t = setTimeout(armar, 850); }}, op);
-    window.addEventListener('scroll', e => {{
-      if (e.target !== document || window.scrollY > 0) return;
-      const digitando = raiz.activeElement && /^(TEXTAREA|INPUT)$/.test(raiz.activeElement.tagName);
-      if (!dedo && !digitando && Date.now() > quieto) caixa.scrollTo({{ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }});
-      if (!digitando) {{ clearTimeout(t); t = setTimeout(armar, 300); }}
-    }}, op);
-    setTimeout(armar, 300);
+    app({{ ...BASE, raiz, sinal: fim.signal }});
   }}
   disconnectedCallback() {{
     if (!this.caixa) return;
     this.fim.abort();
     this.caixa.remove();
     this.fontes.remove();
-    if (this.calco) this.calco.remove();
     this.caixa = null;
     this.vigiaIcone.disconnect();
     this.nomes.forEach(m => m.remove());
@@ -146,7 +121,7 @@ class AvancoApp extends HTMLElement {{
       l.setAttribute('href', v[0]);
       if (v[1]) l.type = v[1]; else l.removeAttribute('type');
     }});
-    document.documentElement.style.overflow = this.rolagem;
+    history.scrollRestoration = this.rolagem;
     if (this.vigia) {{
       this.vigia.disconnect();
       const m = document.querySelector('meta#wixMobileViewport');
