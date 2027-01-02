@@ -1,0 +1,231 @@
+{
+  "rascunho": true,
+  "pedirNascimento": false,
+  "nome": "Retiro de Carnaval 2027",
+  "tema": "Puro & Simples",
+  "inicio": "2027-02-06",
+  "fim": "2027-02-10",
+  "chegada": "6:30",
+  "saida": "7:00",
+  "volta": "8:30",
+  "local": {
+    "nome": "Sítio JB",
+    "cidade": "Guapimirim/RJ",
+    "endereco": "",
+    "termo": "situado na cidade de Guapimirim, no Estado do RJ"
+  },
+  "embarques": {
+    "tijuca": {
+      "nome": "Igreja de Nova Vida da Tijuca",
+      "curto": "Tijuca",
+      "rua": "Rua Conde de Bonfim, 604"
+    },
+    "vila": {
+      "nome": "Igreja de Nova Vida de Vila Isabel",
+      "curto": "Vila Isabel",
+      "rua": "Rua Visconde de Abaeté, 33"
+    }
+  },
+  "onibus": [
+    {
+      "n": 1,
+      "embarque": "tijuca"
+    },
+    {
+      "n": 2,
+      "embarque": "tijuca"
+    },
+    {
+      "n": 3,
+      "embarque": "vila"
+    }
+  ],
+  "regrasOnibus": [
+    "Não há nenhuma possibilidade de trocar de ônibus. Siga o ônibus e o embarque que foram definidos para você.",
+    "Os três ônibus saem no mesmo dia e no mesmo horário, mesmo de locais diferentes.",
+    "Não há nenhuma parada depois do embarque, nem na ida nem na volta.",
+    "Na volta, cada ônibus retorna ao local do embarque, salvo se o líder comunicar mudança."
+  ],
+  "levar": [
+    {
+      "grupo": "Não pode faltar",
+      "itens": [
+        {
+          "id": "biblia",
+          "t": "Bíblia"
+        },
+        {
+          "id": "documento",
+          "t": "Identidade ou documento com foto",
+          "obs": "Obrigatório"
+        },
+        {
+          "id": "autorizacao",
+          "t": "Autorização para menor, assinada",
+          "obs": "Obrigatória para menores de 18 anos"
+        },
+        {
+          "id": "remedios",
+          "t": "Remédios de uso pessoal"
+        }
+      ]
+    },
+    {
+      "grupo": "Roupas",
+      "itens": [
+        {
+          "id": "leves",
+          "t": "Roupas leves"
+        },
+        {
+          "id": "sujar",
+          "t": "Roupas para sujar"
+        },
+        {
+          "id": "chuva",
+          "t": "Roupa de chuva"
+        },
+        {
+          "id": "banho",
+          "t": "Roupa de banho",
+          "obs": "Bermuda para os homens; biquíni ou maiô com shorts para as mulheres"
+        },
+        {
+          "id": "chapeu",
+          "t": "Chapéu, viseira ou boné"
+        }
+      ]
+    },
+    {
+      "grupo": "Festas",
+      "itens": [
+        {
+          "id": "country",
+          "t": "Roupa para a Festa Country",
+          "obs": "Prepare o chapéu, a camisa xadrez e a bota"
+        },
+        {
+          "id": "ondeusar",
+          "t": "Roupa para a Festa “Não tenho onde usar isso”",
+          "obs": "Aquela esquecida no fundo do armário: chegou o dia!"
+        }
+      ]
+    },
+    {
+      "grupo": "Cama e banho",
+      "itens": [
+        {
+          "id": "travesseiro",
+          "t": "Travesseiro"
+        },
+        {
+          "id": "cama",
+          "t": "Roupa de cama",
+          "obs": "Lençol para o colchão, lençol para se cobrir e fronha"
+        },
+        {
+          "id": "toalha",
+          "t": "Toalha"
+        },
+        {
+          "id": "higiene",
+          "t": "Higiene pessoal",
+          "obs": "Toalha de rosto, escova e pasta de dentes, sabonete, shampoo, desodorante, escova ou pente, absorventes"
+        }
+      ]
+    },
+    {
+      "grupo": "Para o dia a dia",
+      "itens": [
+        {
+          "id": "repelente",
+          "t": "Repelente para mosquito"
+        },
+        {
+          "id": "protetor",
+          "t": "Protetor solar"
+        },
+        {
+          "id": "garrafa",
+          "t": "Squeeze, garrafinha ou caneca",
+          "obs": "Se tiver, para beber água ao longo do dia"
+        },
+        {
+          "id": "ventilador",
+          "t": "Ventilador",
+          "obs": "Opcional: a hospedagem tem ar-condicionado"
+        }
+      ]
+    }
+  ],
+  "naoLevar": [
+    "Notebook e tablet",
+    "Celular (ao menos deixe-o desligado; haverá momentos para usar)",
+    "Dinheiro em grande quantidade: só o necessário para uma emergência, nada será vendido no retiro",
+    "Roupas inadequadas",
+    "Bombas",
+    "Bebidas e cigarros",
+    "Armas airsoft",
+    "Taser (arma de eletrochoque)",
+    "Paintball (arma de tinta)"
+  ],
+  "guia": [
+    {
+      "titulo": "Convivência",
+      "itens": [
+        "Respeite os líderes e as autoridades no local.",
+        "As mulheres ficam em um alojamento e os homens, em outro.",
+        "As mulheres são sempre as primeiras a se servir, em todas as refeições.",
+        "Mantenha sua cama e suas roupas organizadas.",
+        "Se precisar de ajuda, procure os monitores dos quartos, os líderes dos grupos de vida ou qualquer pessoa da equipe."
+      ]
+    },
+    {
+      "titulo": "Horários",
+      "itens": [
+        "Fique atento aos horários do retiro.",
+        "Faça silêncio entre 1h e 7h.",
+        "As áreas de diversão, como a piscina, só podem ser usadas nos horários livres."
+      ]
+    },
+    {
+      "titulo": "Piscina",
+      "itens": [
+        "É expressamente proibido correr ao redor da piscina, dar saltos mortais ou fazer qualquer brincadeira que coloque a sua vida ou a de outros em risco."
+      ]
+    },
+    {
+      "titulo": "Celular",
+      "itens": [
+        "O uso é restrito à parte da manhã, até o almoço, para dar notícias à família, e a alguns momentos para tirar fotos.",
+        "Nos outros horários, inclusive nos livres, pedimos que não seja usado.",
+        "Nunca use em horário de culto, exceto em emergências.",
+        "Haverá momentos para os responsáveis entrarem em contato. Aproveite esse tempo com Deus!"
+      ]
+    },
+    {
+      "titulo": "Saúde e necessidades especiais",
+      "itens": [
+        "Toma remédio com horário, tem restrição alimentar ou outra necessidade especial? Avise os responsáveis pelo retiro antes da viagem.",
+        "Haverá técnicos de enfermagem no local para qualquer emergência."
+      ]
+    }
+  ],
+  "contatos": [
+    {
+      "nome": "Responsável 1",
+      "tel": "(21) 90000-0001"
+    },
+    {
+      "nome": "Responsável 2",
+      "tel": "(21) 90000-0002"
+    }
+  ],
+  "grupo": "Há um grupo no WhatsApp com mais informações. Para participar, fale com um dos responsáveis.",
+  "pagamento": {
+    "sinal": "R$ 250,00",
+    "pix": "eventos@novavida.org.br",
+    "cartao": "Cartão de crédito: pague presencialmente na Igreja de Nova Vida da Tijuca. Não aceitamos débito.",
+    "comprovante": "https://www.novavida.org.br/retiro2027/comprovante"
+  }
+}

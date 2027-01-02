@@ -11,6 +11,8 @@ import { getSecret } from 'wix-secrets-backend';
 import { fetch } from 'wix-fetch';
 import wixData from 'wix-data';
 import { VERSOES, capituloValido, montar } from 'backend/biblia.js';
+import { entrar } from 'backend/retiro.js';
+import { RETIRO } from 'backend/retiro-dados.js';
 
 const VALE_MS = 25 * 24 * 60 * 60 * 1000;
 const LIMITE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -62,5 +64,28 @@ export async function get_biblia(request) {
     console.error('biblia', id, e.message);
     if (idade < LIMITE_MS) return responder(200, JSON.parse(guardado.dados), 3600);
     return responder(502, { erro: 'O texto não está disponível agora.' });
+  }
+}
+
+// Retiro 2027: a planilha responde por um Apps Script (retiro/planilha.gs).
+// Segredos no Secrets Manager: RETIRO_URL (endereco do Apps Script) e RETIRO_SEGREDO.
+async function perguntarPlanilha(pergunta) {
+  const [url, segredo] = await Promise.all([getSecret('RETIRO_URL'), getSecret('RETIRO_SEGREDO')]);
+  const r = await fetch(url, { method: 'post', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...pergunta, segredo }) });
+  if (!r.ok) throw new Error(`a planilha respondeu ${r.status}`);
+  return r.json();
+}
+
+// https://www.novavida.org.br/_functions/retiro (POST)
+// Sem Access-Control-Allow-Origin de proposito: so a pagina do proprio site pode ler a resposta.
+export async function post_retiro(request) {
+  const cabecalho = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+  try {
+    const pedido = await request.body.json().catch(() => ({}));
+    const r = await entrar(pedido, request.ip, wixData, RETIRO, perguntarPlanilha);
+    return response({ status: r.status, headers: cabecalho, body: JSON.stringify(r.body) });
+  } catch (e) {
+    console.error('retiro', e.message);
+    return response({ status: 500, headers: cabecalho, body: JSON.stringify({ erro: 'servidor' }) });
   }
 }

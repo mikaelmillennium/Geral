@@ -1,0 +1,100 @@
+@font-face{font-family:Montserrat;src:url(fontes/montserrat-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Bodoni Moda";src:url(fontes/bodoni-moda-latin-wght-italic.woff2) format("woff2");font-weight:400 900;font-style:italic;font-display:swap}
+:host{--papel:#E0D9D1;--tinta:#140C0C;--vermelho:#C80A0A;--ciano:#2DB7DD;--suave:#5A4B48;--linha:#C9BEB3;--branco:#FFF}
+*{box-sizing:border-box;margin:0;min-width:0}
+.corpo{font:500 16.5px/1.55 Montserrat,system-ui,sans-serif;color:var(--tinta);background:var(--branco);min-height:100vh;min-height:100dvh;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+img,svg{display:block;max-width:100%}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+a{color:var(--vermelho);font-weight:600}
+ul,ol{list-style:none;padding:0}
+:focus-visible{outline:3px solid var(--vermelho);outline-offset:3px}
+#tela:focus,#situacao:focus{outline:0}
+h1,h2{font-family:"Bodoni Moda",serif;font-style:italic;font-weight:700;line-height:1.1;text-wrap:balance}
+h1{font-size:36px;color:var(--vermelho)}h2{font-size:29px}h3{font-size:18px;font-weight:700;line-height:1.3}
+.largo{width:min(100% - 40px,720px);margin-inline:auto}
+.botao{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;width:100%;padding:8px 22px;border-radius:12px;background:var(--vermelho);color:#FFF;font-weight:700;font-size:17px;text-decoration:none;text-align:center}
+.botao:hover{background:#9E0606}.botao.escuro{background:var(--tinta)}.botao:disabled{opacity:.6;cursor:progress}
+.botao.vazado{background:none;color:var(--vermelho);box-shadow:inset 0 0 0 2px var(--vermelho)}.botao.vazado:hover{background:var(--papel)}
+.ico{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* a arte do retiro, com a faixa oval dela servindo de aviso: contagem, pendente, cancelada */
+.capa{background:var(--papel);padding:max(20px,env(safe-area-inset-top)) 16px 26px}
+.capa img{width:min(100%,620px);height:auto;margin:auto;-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
+.oval{font:600 italic clamp(20px,6vw,25px)/1.15 "Bodoni Moda",serif;width:fit-content;max-width:100%;margin:6px auto 0;padding:11px 30px 13px;border:2px solid var(--tinta);border-radius:50%;text-align:center}
+
+#entrada{min-height:100vh;min-height:100dvh;background:var(--papel);display:flex;flex-direction:column}
+#login{background:#FFF;width:100%;padding:28px max(20px,calc(50% - 220px)) 32px;flex:1}
+#login h1{font-size:30px;margin-bottom:6px}
+label{display:block;font-weight:700;margin:20px 0 6px}
+input:not([type=checkbox]){display:block;width:100%;min-height:54px;border:2px solid #7D6C67;border-radius:12px;padding:8px 14px;background:#FFF;font-size:18px}
+input::placeholder{color:#75645F}
+input:focus{border-color:var(--vermelho)}
+#erro{color:var(--vermelho);font-weight:600;min-height:1.5em;margin:8px 0}
+.dica{color:var(--suave);font-size:15px;margin-top:14px}
+.logo{filter:brightness(0);width:130px;height:auto;margin:24px auto max(24px,env(safe-area-inset-bottom))}
+
+#app{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+#rascunho{background:var(--vermelho);color:#FFF;font-weight:600;font-size:14px;padding:max(8px,env(safe-area-inset-top)) 20px 8px;text-align:center}
+#abas{position:fixed;z-index:5;inset:auto 0 0;display:flex;justify-content:center;background:#FFF;border-top:1px solid var(--linha);padding-bottom:env(safe-area-inset-bottom)}
+#abas a{flex:0 1 130px;min-height:67px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;color:var(--suave);text-decoration:none}
+#abas a[aria-current]{color:var(--vermelho);font-weight:800}
+
+
+.topo{background:var(--papel);padding:max(36px,env(safe-area-inset-top)) 0 28px}
+.topo p{margin-top:8px;max-width:52ch}
+.sec{padding:36px 0}
+.sec h2{margin-bottom:14px}
+.vermelho{background:var(--vermelho);color:#FFF}.vermelho a:not(.botao){color:#FFF}
+.vermelho :focus-visible{outline-color:#FFF}
+.vermelho .botao{background:#FFF;color:var(--vermelho)}.vermelho .botao.vazado{background:none;color:#FFF;box-shadow:inset 0 0 0 2px #FFF}.vermelho .botao:hover{background:var(--tinta);color:#FFF}
+.ciano{background:var(--ciano)}.ciano a{color:inherit}
+.ola h1{margin-bottom:6px}
+.resumo{font-size:19px}
+
+.viagem{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:baseline;margin:4px 0 22px}
+.viagem dt{font-weight:800;font-size:25px;font-variant-numeric:tabular-nums}
+.viagem dd{margin:0}
+.numero{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.numero b{flex:none;background:#FFF;color:var(--vermelho);font:700 italic 56px/1 "Bodoni Moda",serif;padding:10px 30px 14px;border-radius:50%}
+.numero h2{margin:0}
+.numero p{margin-top:4px}
+.troca{display:inline-flex;align-items:center;margin-top:10px;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:inherit}
+
+.selo{background:var(--tinta);color:#FFF;padding:1px 10px 2px;border-radius:99px}
+.risco{margin-top:20px;padding:16px 18px;border:2px solid var(--vermelho);border-radius:12px}
+.risco b{color:var(--vermelho)}
+.pix{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+#situacao .pdfs{margin-top:22px}#situacao .escuro{margin-top:18px}
+
+.linhas>li{padding:13px 0;border-top:1px solid var(--linha)}.linhas>li:first-child{border-top:0}
+.vermelho .linhas>li{border-color:rgba(255,255,255,.4)}
+.linhas b{font-weight:700}
+.guia details{border-top:1px solid var(--linha)}.guia details:last-child{border-bottom:1px solid var(--linha)}
+.guia summary{display:flex;align-items:center;justify-content:space-between;min-height:60px;cursor:pointer;font-weight:700;font-size:19px;list-style:none}
+.guia summary::-webkit-details-marker{display:none}
+.guia summary .ico{color:var(--vermelho);transition:transform .2s}.guia [open] summary .ico{transform:rotate(180deg)}
+.guia ul{padding-bottom:18px;display:grid;gap:10px;max-width:62ch}
+
+.progresso{height:14px;border-radius:7px;background:rgba(20,12,12,.16);overflow:hidden;margin-top:18px}
+.progresso i{display:block;height:100%;background:var(--vermelho);transition:width .25s}
+.topo .conta{font-weight:700}
+.mala h2{margin:32px 0 4px;font-size:22px}
+.mala label{display:flex;gap:14px;align-items:flex-start;margin:0;padding:13px 0;min-height:52px;border-bottom:1px solid var(--linha);font-weight:600;cursor:pointer}
+.mala input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;margin:-1px 0 0;border:2px solid #7D6C67;border-radius:8px;background:#FFF;cursor:pointer}
+.mala input:checked{background:var(--tinta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 4 4L19 7'/%3E%3C/svg%3E") center/22px no-repeat;border-color:var(--tinta)}
+.mala small{display:block;font-size:15px;font-weight:400;color:var(--suave)}
+.mala input:checked+span{color:var(--suave)}
+.nao{background:var(--papel)}.nao li{display:flex;gap:12px}.nao .linhas>li{border-color:var(--linha)}.nao .ico{color:var(--vermelho)}
+
+.pdfs{display:grid;gap:12px}
+.msg{min-height:1.5em;font-weight:600;margin-top:10px}
+.contato{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.contato a{display:inline-flex;align-items:center;min-height:44px}
+.par{display:grid;gap:0 16px}
+.passos{counter-reset:p;display:grid;gap:12px}.passos li{counter-increment:p;display:flex;gap:12px}
+.passos li::before{content:counter(p);flex:none;width:28px;height:28px;border-radius:50%;background:var(--papel);color:var(--tinta);font-weight:800;display:grid;place-items:center}
+fieldset{border:0;padding:0;margin:28px 0 0}legend{font-weight:800;font-size:21px;padding:0}
+#aut .pdfs{margin-top:28px}
+@media(min-width:620px){.par,.pdfs{grid-template-columns:1fr 1fr}h1{font-size:46px}.oval{font-size:31px}.sec{padding:48px 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

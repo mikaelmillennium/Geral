@@ -1,0 +1,23 @@
+<div id="entrada" hidden>
+  <div class="capa"><img src="capa.webp" id="capa" width="1000" height="582" alt="Puro &amp; Simples"><p class="oval">Retiro de Carnaval 2027</p></div>
+  <form id="login" novalidate>
+    <h1>Entre com o seu CPF</h1>
+    <p>A página é só para quem está inscrito no retiro.</p>
+    <label for="cpf">CPF do participante</label>
+    <input id="cpf" name="cpf" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00" aria-describedby="erro">
+    <div id="campo-nasc" hidden>
+      <label for="nasc">Data de nascimento</label>
+      <input id="nasc" name="nasc" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="dd/mm/aaaa" aria-describedby="erro">
+    </div>
+    <p id="erro" role="alert"></p>
+    <button class="botao" id="entrar">Entrar</button>
+    <p class="dica" id="dica"></p>
+  </form>
+  <img class="logo" id="logo" src="logo.webp" width="640" height="154" alt="Igreja de Nova Vida da Tijuca">
+</div>
+<main id="situacao" tabindex="-1" hidden></main>
+<div id="app" hidden>
+  <p id="rascunho" hidden>Rascunho: data, local e pagamento já são de 2027. Horários, embarque e orientações ainda são os de 2026.</p>
+  <main id="tela" tabindex="-1"></main>
+  <nav id="abas" aria-label="Principal"></nav>
+</div>

@@ -43,3 +43,7 @@ Todos menos o primeiro precisam do Playwright.
 - Lugares: OpenBible.info, CC BY 4.0. Contornos: Natural Earth, domínio público.
 - Imagens: Wikimedia Commons. Autor e licença de cada uma aparecem no app, em Plano > Créditos.
 - Fonte: Montserrat, licença OFL.
+
+## Retiro 2027
+
+O app dos participantes do retiro fica em `retiro/`. Veja `retiro/LEIA-ME.md`. O `wix/http-functions.js` atende os dois apps: só cole a versão atual junto com `retiro.js` e `retiro-dados.js`.
