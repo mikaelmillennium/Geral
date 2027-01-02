@@ -199,16 +199,12 @@
   ],
   "contatos": [
     {
-      "nome": "Responsável 1",
+      "nome": "Responsável",
       "tel": "(21) 90000-0001"
-    },
-    {
-      "nome": "Responsável 2",
-      "tel": "(21) 90000-0002"
     }
   ],
   "grupoLink": "",
-  "grupo": "Há um grupo no WhatsApp com mais informações. Para participar, fale com um dos responsáveis.",
+  "grupo": "Há um grupo no WhatsApp com mais informações. Para participar, fale com o responsável.",
   "pagamento": {
     "sinal": "R$ 250,00",
     "pix": "eventos@novavida.org.br",

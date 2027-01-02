@@ -67,12 +67,12 @@ function situacao(aviso = '') {
   el.innerHTML = `<section class="palco preto">${COROA}<div class="largo"><div class="ingresso apagado"><div><div class="cima">
     <div class="linha1"><span class="marca">Puro &amp; Simples</span><span class="carimbo">${cancelada ? 'Cancelada' : 'Pendente'}</span></div>
     <h1>${e(S.nome)}, sua inscrição está ${cancelada ? 'cancelada' : 'pendente'}</h1>
-    <p>${cancelada ? 'Por isso as informações do retiro não aparecem aqui. Se não era para estar cancelada, fale com um dos responsáveis.'
+    <p>${cancelada ? 'Por isso as informações do retiro não aparecem aqui. Se não era para estar cancelada, fale com a gente.'
       : `Ainda não registramos nenhum pagamento seu. A inscrição só é confirmada com o sinal de ${e(p.sinal)}, e é isso que libera aqui as informações do retiro.`}</p></div></div></div>
     ${cancelada ? '' : '<p class="risco"><b>Sua inscrição corre o risco de ser cancelada</b>Sem nenhum pagamento, a sua vaga não está garantida.</p>'}</div></section>
   ${cancelada ? '' : `${faixa(['Garanta a sua vaga', `Sinal de ${p.sinal}`], 'azul')}
   <section class="sec creme"><div class="largo"><h2>Como confirmar</h2>${conta()}<div class="cartao"><ol class="passos"><li><div>Pague o sinal de ${e(p.sinal)} ou o valor total por Pix, na chave abaixo.</div></li><li><div>Envie o comprovante pelo site da igreja.</div></li></ol>${pix(p)}</div></div></section>`}
-  <section class="sec vermelho"><div class="largo"><h2>${cancelada ? 'Fale com a gente' : 'Já pagou?'}</h2>${cancelada ? '' : '<p style="margin-bottom:20px">O pagamento pode ainda não ter sido registrado. Verifique de novo ou fale com um dos responsáveis.</p>'}
+  <section class="sec vermelho"><div class="largo"><h2>${cancelada ? 'Fale com a gente' : 'Já pagou?'}</h2>${cancelada ? '' : '<p style="margin-bottom:20px">O pagamento pode ainda não ter sido registrado. Verifique de novo ou fale com a gente.</p>'}
     <button class="botao branco" id="verificar">Verificar de novo</button><p class="msg" id="aviso" role="status">${e(aviso)}</p>
     ${contatos(S.contatos)}</div></section>`;
 }
@@ -161,7 +161,7 @@ const TELAS = {
   guia: ['Guia', () => `${topo('preto', 'Orientações', 'Leia tudo antes de viajar. Vale para todos, do embarque à volta.')}
     <section class="sec creme"><div class="largo guia">${D.guia.map(g => `<div class="cartao"><h2>${e(g.titulo)}</h2><ul>${g.itens.map(t => `<li>${e(t)}</li>`).join('')}</ul></div>`).join('')}</div></section>
     <section class="sec vermelho"><div class="largo"><h2>Leve no papel</h2><p style="margin-bottom:20px">O sinal no sítio pode falhar. Salve ou imprima todas as orientações.</p><button class="botao branco" data-pdf="guia">${ico('baixar')}Orientações em PDF</button><p class="msg" role="status"></p></div></section>
-    <section class="sec ciano"><div class="largo"><h2>Responsáveis</h2>${grupo()}${contatos()}</div></section>`],
+    <section class="sec ciano"><div class="largo"><h2>Fale com a gente</h2>${grupo()}${contatos()}</div></section>`],
   menor: ['Menor', () => {
     const c = (id, rotulo, extra = '') => `<div><label for="a-${id}">${rotulo}</label><input id="a-${id}" name="${id}" autocomplete="off" ${extra}></div>`;
     return `${topo('ciano', 'Menor de 18?', 'A autorização assinada é obrigatória para viajar.')}
