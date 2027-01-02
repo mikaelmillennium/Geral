@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHmac} from 'node:crypto';
 const le=n=>readFileSync(new URL('../'+n,import.meta.url),'utf8');
 const mod=n=>import('data:text/javascript;base64,'+Buffer.from(le('wix/'+n)).toString('base64'));
-const {entrar,cpfValido}=await mod('retiro.js'),{RETIRO}=await mod('retiro-dados.js'),PAG=le('wix/public/retiro-2027.js');
-const {montar,achar}=new Function(le('retiro/planilha.gs')+';return{montar,achar}')();
+const {entrar,cpfValido}=await mod("participante.js"),{RETIRO}=await mod('participante-dados.js'),PAG=le('wix/public/retiro-participante.js');
+const {montar,achar}=new Function(le('participante/planilha.gs')+';return{montar,achar}')();
 // Pessoas inventadas, no formato das planilhas.
 const FORM=[['Carimbo de data/hora','Nome Completo','Sexo','CPF','Data de nascimento','Idade','Celular (precisa ser WhatsApp)'],
  ['','Ana Maria  Souza ','F','111.444.777-35','05/03/2009','17','(21) 99999-0001'],['','Beto Lima','M','52998224725','01/01/2000','26','21999990002'],

@@ -11,8 +11,8 @@ import { getSecret } from 'wix-secrets-backend';
 import { fetch } from 'wix-fetch';
 import wixData from 'wix-data';
 import { VERSOES, capituloValido, montar } from 'backend/biblia.js';
-import { entrar } from 'backend/retiro.js';
-import { RETIRO } from 'backend/retiro-dados.js';
+import { entrar } from 'backend/participante.js';
+import { RETIRO } from 'backend/participante-dados.js';
 
 const VALE_MS = 25 * 24 * 60 * 60 * 1000;
 const LIMITE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -67,7 +67,7 @@ export async function get_biblia(request) {
   }
 }
 
-// Retiro 2027: a planilha responde por um Apps Script (retiro/planilha.gs).
+// Retiro 2027: a planilha responde por um Apps Script (participante/planilha.gs).
 // Segredos no Secrets Manager: RETIRO_URL (endereco do Apps Script) e RETIRO_SEGREDO.
 async function perguntarPlanilha(pergunta) {
   const [url, segredo] = await Promise.all([getSecret('RETIRO_URL'), getSecret('RETIRO_SEGREDO')]);
@@ -76,9 +76,9 @@ async function perguntarPlanilha(pergunta) {
   return r.json();
 }
 
-// https://www.novavida.org.br/_functions/retiro (POST)
+// https://www.novavida.org.br/_functions/participante (POST)
 // Sem Access-Control-Allow-Origin de proposito: so a pagina do proprio site pode ler a resposta.
-export async function post_retiro(request) {
+export async function post_participante(request) {
   const cabecalho = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
   try {
     const pedido = await request.body.json().catch(() => ({}));

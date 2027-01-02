@@ -46,4 +46,4 @@ Todos menos o primeiro precisam do Playwright.
 
 ## Retiro 2027
 
-O app dos participantes do retiro fica em `retiro/`. Veja `retiro/LEIA-ME.md`. O `wix/http-functions.js` atende os dois apps: só cole a versão atual junto com `retiro.js` e `retiro-dados.js`.
+O app dos participantes do retiro fica em `participante/`. Veja `participante/LEIA-ME.md`. O `wix/http-functions.js` atende os dois apps: só cole a versão atual junto com `participante.js` e `participante-dados.js`.

@@ -1,5 +1,5 @@
-// Cole este arquivo no editor do Wix em: Backend > retiro.js
-// Pergunta a planilha (retiro/planilha.gs) quem e o CPF. So quem ja pagou alguma coisa recebe as informacoes do retiro.
+// Cole este arquivo no editor do Wix em: Backend > participante.js
+// Pergunta a planilha (participante/planilha.gs) quem e o CPF. So quem ja pagou alguma coisa recebe as informacoes do retiro.
 //
 // Colecao do CMS, com permissao so para administradores:
 //   RetiroTentativas: n (numero), ate (numero)

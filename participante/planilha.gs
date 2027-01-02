@@ -1,5 +1,5 @@
 // Retiro 2027: responde ao site se um CPF esta inscrito e se ja pagou alguma coisa.
-// Cole em script.google.com (projeto novo) e siga o retiro/LEIA-ME.md.
+// Cole em script.google.com (projeto novo) e siga o participante/LEIA-ME.md.
 // Os IDs reais ficam fora do git. So le as planilhas. Devolve o primeiro nome, a igreja, a situacao e o onibus; nunca CPF, telefone ou valores.
 var INSCRICOES = { id: 'ID_DA_PLANILHA', aba: 'Respostas ao formulário 1' };
 var GERAL = { id: 'ID_DA_PLANILHA', aba: 'GERAL', onibus: 'Ônibus' };

@@ -11,7 +11,6 @@ const chamar = CONFIG.entrar || (async pedido => {
   return { status: r.status, body: await r.json().catch(() => ({})) };
 });
 const hojeRio = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
-const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const semana = s => new Intl.DateTimeFormat('pt-BR', { weekday: 'long', timeZone: 'UTC' }).format(new Date(s));
 
 const I = {
@@ -20,11 +19,17 @@ const I = {
   mala: '<rect x="4" y="7" width="16" height="14" rx="2"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M9 11v6M15 11v6"/>',
   guia: '<path d="M4 4h16v13H9l-5 4z"/><path d="M8 9h8M8 13h5"/>',
   menor: '<path d="M6 2h8l5 5v15H6z"/><path d="M9 17c2-4 3-4 3-1s2 1 4 0M9 9h3"/>',
+  certo: '<path d="m5 13 4 4L19 7"/>',
   seta: '<path d="m6 9 6 6 6-6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
   baixar: '<path d="M12 3v12M7 11l5 5 5-5M4 21h16"/>'
 }, ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
-const capa = (texto) => `<div class="capa"><img src="${$('#capa').src}" width="1000" height="582" alt="Puro &amp; Simples"><p class="oval">${e(texto)}</p></div>`;
+const FAIXA = ['Puro & Simples', 'Retiro de Carnaval 2027', '6 a 10 de fevereiro'];
+function faixa(frases, classe = '') {
+  const s = frases.map(f => e(f) + '<svg viewBox="0 0 24 24"><path d="M12 0c1.2 7.5 4.5 10.8 12 12-7.5 1.2-10.8 4.5-12 12-1.2-7.5-4.5-10.8-12-12 7.5-1.2 10.8-4.5 12-12z"/></svg>').join('').repeat(3);
+  return `<div class="faixa ${classe}" aria-hidden="true"><div><span>${s}</span><span>${s}</span></div></div>`;
+}
+const COROA = `<img class="coroa" src="${IMAGENS.coroa}" width="560" height="326" alt="">`;
 
 /* entrada */
 const mascara = (el, cortes) => el.addEventListener('input', () => {
@@ -41,6 +46,7 @@ function cpfValido(c) {
 }
 function mostrarEntrada(erro = '') {
   $('#app').hidden = $('#situacao').hidden = true; $('#entrada').hidden = false; $('#erro').textContent = erro;
+  $('#faixa-entrada').innerHTML = faixa(FAIXA);
   $('#campo-nasc').hidden = !CONFIG.pedirNascimento;
   $('#dica').textContent = CONFIG.dica || 'Se o seu CPF não for encontrado, fale com o líder da sua igreja.';
 }
@@ -57,16 +63,18 @@ function situacao(aviso = '') {
   const p = S.pagamento, cancelada = S.status === 'cancelada';
   $('#entrada').hidden = $('#app').hidden = true; $('#tela').innerHTML = '';
   const el = $('#situacao'); el.hidden = false;
-  el.innerHTML = `${capa(cancelada ? 'Inscrição cancelada' : 'Inscrição pendente')}
-  <section class="sec ola"><div class="largo">${cancelada
-    ? `<h1>${e(S.nome)}, sua inscrição está cancelada</h1><p class="resumo">Por isso as informações do retiro não aparecem aqui. Se não era para estar cancelada, fale com um dos responsáveis.</p>`
-    : `<h1>${e(S.nome)}, sua inscrição está pendente</h1><p class="resumo">Ainda não registramos nenhum pagamento seu. A inscrição só é confirmada com o sinal de ${e(p.sinal)}, e é isso que libera aqui as informações do retiro.</p>
-    <p class="risco"><b>Sua inscrição corre o risco de ser cancelada.</b> Sem nenhum pagamento, a sua vaga não está garantida.</p>`}</div></section>
-  ${cancelada ? '' : `<section class="sec vermelho"><div class="largo"><h2>Como confirmar</h2><ol class="passos"><li><span>Pague o sinal de ${e(p.sinal)} ou o valor total por Pix, na chave <b class="pix">${e(p.pix)}</b></span></li><li><span>Envie o comprovante pelo site da igreja.</span></li></ol>
-    <div class="pdfs"><button class="botao" id="copiar">Copiar chave Pix</button><a class="botao vazado" href="${e(p.comprovante)}">Enviar comprovante</a></div><p class="msg" id="copiado" role="status"></p><p>${e(p.cartao)}</p></div></section>`}
-  <section class="sec"><div class="largo"><h2>${cancelada ? 'Fale com os responsáveis' : 'Já pagou?'}</h2>${cancelada ? '' : '<p>O pagamento pode ainda não ter sido registrado. Verifique de novo ou fale com um dos responsáveis.</p>'}
-    <button class="botao escuro" id="verificar">Verificar de novo</button><p class="msg" id="aviso" role="status">${e(aviso)}</p>
-    <ul class="linhas">${contatos(S.contatos)}</ul><button class="troca" id="sair">Entrar com outro CPF</button></div></section>`;
+  el.innerHTML = `<section class="palco preto">${COROA}<div class="largo"><div class="ingresso apagado"><div><div class="cima">
+    <div class="linha1"><span class="marca">Puro &amp; Simples</span><span class="carimbo">${cancelada ? 'Cancelada' : 'Pendente'}</span></div>
+    <h1>${e(S.nome)}, sua inscrição está ${cancelada ? 'cancelada' : 'pendente'}</h1>
+    <p>${cancelada ? 'Por isso as informações do retiro não aparecem aqui. Se não era para estar cancelada, fale com um dos responsáveis.'
+      : `Ainda não registramos nenhum pagamento seu. A inscrição só é confirmada com o sinal de ${e(p.sinal)}, e é isso que libera aqui as informações do retiro.`}</p></div></div></div>
+    ${cancelada ? '' : '<p class="risco"><b>Sua inscrição corre o risco de ser cancelada</b>Sem nenhum pagamento, a sua vaga não está garantida.</p>'}</div></section>
+  ${cancelada ? '' : `${faixa(['Garanta a sua vaga', `Sinal de ${p.sinal}`], 'azul')}
+  <section class="sec creme"><div class="largo"><h2>Como confirmar</h2><div class="cartao"><ol class="passos"><li><div>Pague o sinal de ${e(p.sinal)} ou o valor total por Pix, nesta chave:<b class="pix">${e(p.pix)}</b></div></li><li><div>Envie o comprovante pelo site da igreja.</div></li></ol>
+    <div class="pdfs"><button class="botao" id="copiar">Copiar chave Pix</button><a class="botao branco" href="${e(p.comprovante)}">Enviar comprovante</a></div><p class="msg" id="copiado" role="status"></p><p>${e(p.cartao)}</p></div></div></section>`}
+  <section class="sec vermelho"><div class="largo"><h2>${cancelada ? 'Fale com a gente' : 'Já pagou?'}</h2>${cancelada ? '' : '<p style="margin-bottom:20px">O pagamento pode ainda não ter sido registrado. Verifique de novo ou fale com um dos responsáveis.</p>'}
+    <button class="botao branco" id="verificar">Verificar de novo</button><p class="msg" id="aviso" role="status">${e(aviso)}</p>
+    ${contatos(S.contatos)}<button class="link" id="sair">Entrar com outro CPF</button></div></section>`;
 }
 const mostrar = () => S.status === 'confirmado' ? abrir() : (situacao(), scrollTo(0, 0), $('#situacao').focus({ preventScroll: true }));
 mascara($('#cpf'), CPF); mascara($('#nasc'), DATA);
@@ -89,59 +97,69 @@ $('#login').addEventListener('submit', async ev => {
 /* telas */
 const meuOnibus = () => D.onibus.find(o => o.n === S.onibus);
 const mapa = (...t) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.join(', '));
-const lista = (a, pre = '') => `<ul class="linhas">${a.map(t => `<li>${pre}<span>${e(t)}</span></li>`).join('')}</ul>`;
 const itens = () => D.levar.flatMap(g => g.itens);
-function letreiro() {
-  const h = hojeRio(), f = dias(h, D.inicio);
-  return f > 1 ? `Faltam ${f} dias` : f === 1 ? 'É amanhã' : f === 0 ? 'É hoje!' : h < D.fim ? 'Está acontecendo' : h === D.fim ? 'Dia da volta' : 'Até a próxima';
+const umDia = s => semana(s)[0].toUpperCase() + semana(s).slice(1) + ', ' + diaMes(s);
+// Conta ate a saida dos onibus; depois disso, so uma frase.
+function relogio() {
+  const el = $('#relogio'); if (!el) return;
+  const h = hojeRio(), f = Date.parse(`${D.inicio}T${D.saida.padStart(5, '0')}:00-03:00`) - Date.now();
+  if (f > 0) {
+    const s = Math.floor(f / 1e3), v = [[Math.floor(s / 86400), 'dias'], [Math.floor(s / 3600) % 24, 'horas'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 'seg']];
+    el.innerHTML = v.map(([n, t]) => `<div><b>${String(n).padStart(2, '0')}</b><i>${t}</i></div>`).join('');
+  } else el.innerHTML = `<div class="agora">${h < D.fim ? 'Está acontecendo!' : h === D.fim ? 'Hoje é dia de voltar' : 'Até o próximo retiro'}</div>`;
 }
 function embarque(o) {
+  if (!o) return '<div class="cartao"><h3>Seu ônibus ainda não foi definido</h3><p style="margin-top:8px">O número e o local do embarque aparecem aqui assim que a divisão for fechada.</p></div>';
   const m = D.embarques[o.embarque];
-  return `<div class="numero"><b>${o.n}</b><div><h2>Seu ônibus é o ${o.n}</h2><p>Sai da ${e(m.nome)}</p></div></div>
-  <dl class="viagem"><dt>${e(D.chegada)}</dt><dd>Chegue a partir desse horário, ${semana(D.inicio)}, ${diaMes(D.inicio)}</dd><dt>${e(D.saida)}</dt><dd>Saída, no máximo. O ônibus não espera nem para depois</dd></dl>
-  <a class="botao" href="${e(mapa(m.nome, m.rua, 'Rio de Janeiro'))}">Abrir no mapa: ${e(m.rua)}</a>`;
+  return `<div class="cartao meu"><div class="linhaonibus"><b class="placa">${o.n}</b><div><h3>Seu ônibus é o ${o.n}</h3><p>Sai da ${e(m.nome)}</p></div></div>
+  <dl class="viagem"><dt>${e(D.chegada)}</dt><dd>Chegue a partir desse horário</dd><dt>${e(D.saida)}</dt><dd>Saída, no máximo. O ônibus não espera nem para depois</dd></dl>
+  <a class="botao" href="${e(mapa(m.nome, m.rua, 'Rio de Janeiro'))}">Abrir ${e(m.rua)} no mapa</a></div>`;
 }
+const topo = (cor, titulo, texto, extra = '') => `<header class="topo ${cor}"><div class="largo"><h1>${titulo}</h1><p>${texto}</p>${extra}</div></header>`;
 const TELAS = {
   inicio: ['Início', () => {
     const o = meuOnibus(), feitos = itens().filter(i => S.mala[i.id]).length, l = D.local;
-    return `${capa(letreiro())}
-    <section class="sec ola"><div class="largo"><h1>${S.nome ? `Oi, ${e(S.nome)}!` : 'Oi!'}</h1><p class="resumo">Sua inscrição está <b class="selo">confirmada</b>. O retiro é de ${periodo(D)}, no ${e(l.nome)}, em ${e(l.cidade)}.</p></div></section>
-    <section class="sec vermelho"><div class="largo">${o ? embarque(o) + '<a class="troca" href="#onibus">Ver todos os ônibus e regras</a>' : SEM_ONIBUS + '<a class="troca" href="#onibus">Ver locais de saída e regras</a>'}</div></section>
-    <section class="sec"><div class="largo"><h2>Antes de viajar</h2><ul class="linhas">
-      <li><a href="#mala">Arrume a mala</a><br>${feitos ? `${feitos} de ${itens().length} itens prontos` : 'Marque cada item da lista quando estiver pronto'}</li>
-      <li><a href="#menor">Leve a autorização, se tiver menos de 18 anos</a><br>Preencha aqui, imprima e leve assinada pelo responsável</li>
-      <li><a href="#guia">Leia as orientações</a><br>Horários, piscina, celular e saúde</li></ul></div></section>
-    <section class="sec ciano"><div class="largo"><h2>Onde vai ser</h2><p><b>${e(l.nome)}</b>, ${e(l.cidade)}<br>${l.endereco ? e(l.endereco) : 'O endereço completo aparece aqui assim que for confirmado.'}</p>${l.endereco ? `<p><a class="troca" href="${e(mapa(l.nome, l.endereco, l.cidade))}">Ver o sítio no mapa</a></p>` : ''}<p style="margin-top:12px">A volta é ${semana(D.fim)}, ${diaMes(D.fim)}, com saída do sítio prevista para as ${e(D.volta)}.</p></div></section>
-    <section class="sec"><div class="largo"><h2>Para imprimir</h2><div class="pdfs"><button class="botao" data-pdf="guia">${ico('baixar')}Orientações em PDF</button><button class="botao vazado" data-pdf="branco">${ico('baixar')}Autorização em branco</button></div><p class="msg" role="status"></p>
-    <h2 style="margin-top:28px">Fale com os responsáveis</h2><ul class="linhas">${contatos()}</ul><p style="margin-top:12px">${e(D.grupo)}</p><button class="troca" id="sair">Sair deste aparelho</button></div></section>`;
+    const atalho = (h, t, p) => `<li><a class="cartao" href="#${h}"><span class="bola">${ico(h)}</span><h3>${t}</h3><p>${p}</p></a></li>`;
+    return `<section class="palco preto">${COROA}<div class="largo"><div class="ingresso"><div><div class="cima">
+      <div class="linha1"><span class="marca">Puro &amp; Simples</span><span class="carimbo">Confirmada</span></div>
+      <h1>${S.nome ? `Oi, ${e(S.nome)}!` : 'Oi!'}</h1>
+      <dl><div><dt>Quando</dt><dd>${+D.inicio.slice(8)} a ${diaMes(D.fim)}</dd></div><div><dt>Onde</dt><dd>${e(l.nome)}</dd></div><div><dt>Ônibus</dt><dd>${o ? 'Número ' + o.n : 'A definir'}</dd></div><div><dt>Saída</dt><dd>${semana(D.inicio).split('-')[0]}, ${e(D.saida)}</dd></div></dl></div>
+      <div class="canhoto"><div class="relogio" id="relogio" role="timer" aria-label="Tempo até a saída"></div></div></div></div></div></section>
+    ${faixa(FAIXA)}
+    <section class="sec creme"><div class="largo"><h2>Antes de viajar</h2><ul class="atalhos">
+      ${atalho('mala', 'Arrume a mala', feitos ? `${feitos} de ${itens().length} itens prontos` : 'Marque o que já separou')}${atalho('menor', 'Menor de 18?', 'Leve a autorização assinada')}${atalho('onibus', 'Embarque', o ? `Ônibus ${o.n}, às ${e(D.saida)}` : 'Locais, horários e regras')}${atalho('guia', 'Orientações', 'Piscina, celular, saúde')}</ul></div></section>
+    <section class="sec vermelho"><div class="largo"><h2>O sítio</h2><p><b>${e(l.nome)}</b>, ${e(l.cidade)}. ${l.endereco ? e(l.endereco) : 'O endereço completo aparece aqui assim que for confirmado.'}</p>${l.endereco ? `<a class="link" href="${e(mapa(l.nome, l.endereco, l.cidade))}">Ver no mapa</a>` : ''}</div>
+      <div class="fotos" tabindex="0" role="group" aria-label="Fotos do sítio">${[['aerea', 'Três piscinas'], ['toboagua', 'Toboágua'], ['noite', 'Noites no sítio'], ['salao', 'Salão das festas']].map(([k, t]) => `<figure><img src="${IMAGENS[k]}" width="600" height="450" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div>
+      <div class="largo"><p>A volta é ${semana(D.fim)}, ${diaMes(D.fim)}, com saída do sítio prevista para as ${e(D.volta)}.</p></div></section>
+    <section class="sec preto"><div class="largo"><h2>Para imprimir</h2><div class="pdfs"><button class="botao" data-pdf="guia">${ico('baixar')}Orientações em PDF</button><button class="botao branco" data-pdf="branco">${ico('baixar')}Autorização em branco</button></div><p class="msg" role="status"></p></div></section>
+    <section class="sec ciano"><div class="largo"><h2>Fale com a gente</h2>${contatos()}<p style="margin-top:22px">${e(D.grupo)}</p><button class="link" id="sair">Sair deste aparelho</button></div></section>`;
   }],
   onibus: ['Ônibus', () => {
     const o = meuOnibus();
-    return `<header class="topo"><div class="largo"><h1>Ônibus e embarque</h1><p>${semana(D.inicio)[0].toUpperCase() + semana(D.inicio).slice(1)}, ${diaMes(D.inicio)}, a partir das ${e(D.chegada)}.</p></div></header>
-    <section class="sec vermelho"><div class="largo">${o ? embarque(o) : SEM_ONIBUS}</div></section>
-    <section class="sec"><div class="largo"><h2>Os três ônibus</h2><ul class="linhas">${D.onibus.map(b => { const m = D.embarques[b.embarque]; return `<li><b>Ônibus ${b.n}: ${e(m.nome)}</b><br>${e(m.rua)}</li>`; }).join('')}</ul>
-    <h2 style="margin-top:28px">Regras</h2>${lista(D.regrasOnibus)}</div></section>
-    <section class="sec ciano"><div class="largo"><h2>A volta</h2><p>${semana(D.fim)[0].toUpperCase() + semana(D.fim).slice(1)}, ${diaMes(D.fim)}, com saída do sítio prevista para as ${e(D.volta)}${o ? `. O ônibus ${o.n} volta para a ${e(D.embarques[o.embarque].nome)}` : ''}.</p></div></section>`;
+    return `${topo('ciano', 'Embarque', `${umDia(D.inicio)}, a partir das ${e(D.chegada)}.`)}
+    <section class="sec creme"><div class="largo">${embarque(o)}
+    <h2 style="margin-top:46px">Os três ônibus</h2>${D.onibus.map(b => { const m = D.embarques[b.embarque]; return `<div class="cartao linhaonibus"><b class="placa">${b.n}</b><div><b>${e(m.nome)}</b><br>${e(m.rua)}</div></div>`; }).join('')}</div></section>
+    <section class="sec preto"><div class="largo"><h2>Regras</h2><ul class="regras">${D.regrasOnibus.map(t => `<li>${ico('certo')}<span>${e(t)}</span></li>`).join('')}</ul></div></section>
+    <section class="sec vermelho"><div class="largo"><h2>A volta</h2><p>${umDia(D.fim)}, com saída do sítio prevista para as ${e(D.volta)}${o ? `. O ônibus ${o.n} volta para a ${e(D.embarques[o.embarque].nome)}` : ''}.</p></div></section>`;
   }],
-  mala: ['Mala', () => `<header class="topo"><div class="largo"><h1>Sua mala</h1><p>Leve somente o necessário. As marcas ficam salvas neste aparelho.</p><div class="progresso"><i></i></div><p class="conta" role="status"></p></div></header>
-    <div class="largo mala" style="padding-bottom:36px">${D.levar.map(g => `<h2>${e(g.grupo)}</h2>${g.itens.map(i => `<label><input type="checkbox" data-item="${e(i.id)}"${S.mala[i.id] ? ' checked' : ''}><span>${e(i.t)}${i.obs ? `<small>${e(i.obs)}</small>` : ''}</span></label>`).join('')}`).join('')}</div>
-    <section class="sec nao"><div class="largo"><h2>Não leve</h2>${lista(D.naoLevar, ico('x'))}</div></section>`],
-  guia: ['Guia', () => `<header class="topo"><div class="largo"><h1>Orientações do retiro</h1><p>Toque em um assunto para abrir.</p></div></header>
-    <section class="sec guia"><div class="largo">${D.guia.map((g, i) => `<details${i ? '' : ' open'}><summary>${e(g.titulo)}${ico('seta')}</summary><ul>${g.itens.map(t => `<li>${e(t)}</li>`).join('')}</ul></details>`).join('')}</div></section>
-    <section class="sec vermelho"><div class="largo"><h2>Responsáveis pelo retiro</h2><ul class="linhas">${contatos()}</ul></div></section>
-    <section class="sec"><div class="largo"><h2>Leve no papel</h2><p style="margin-bottom:16px">O sinal no sítio pode falhar. Salve ou imprima todas as orientações.</p><div class="pdfs"><button class="botao" data-pdf="guia">${ico('baixar')}Orientações em PDF</button></div><p class="msg" role="status"></p></div></section>`],
+  mala: ['Mala', () => `${topo('vermelho', 'Sua mala', 'Leve somente o necessário. As marcas ficam salvas neste aparelho.', '<div class="progresso"><i></i></div><p class="conta" role="status"></p>')}
+    <section class="sec creme"><div class="largo mala">${D.levar.map(g => `<div class="cartao"><h3>${e(g.grupo)}</h3>${g.itens.map(i => `<label><input type="checkbox" data-item="${e(i.id)}"${S.mala[i.id] ? ' checked' : ''}><span>${e(i.t)}${i.obs ? `<small>${e(i.obs)}</small>` : ''}</span></label>`).join('')}</div>`).join('')}</div></section>
+    <section class="sec preto"><div class="largo"><h2>Não leve</h2><ul class="regras nao">${D.naoLevar.map(t => `<li>${ico('x')}<span>${e(t)}</span></li>`).join('')}</ul></div></section>`],
+  guia: ['Guia', () => `${topo('preto', 'Orientações', 'Toque em um assunto para abrir.')}
+    <section class="sec creme"><div class="largo guia">${D.guia.map((g, i) => `<details class="cartao"${i ? '' : ' open'}><summary>${e(g.titulo)}${ico('seta')}</summary><ul>${g.itens.map(t => `<li>${e(t)}</li>`).join('')}</ul></details>`).join('')}</div></section>
+    <section class="sec vermelho"><div class="largo"><h2>Leve no papel</h2><p style="margin-bottom:20px">O sinal no sítio pode falhar. Salve ou imprima todas as orientações.</p><button class="botao branco" data-pdf="guia">${ico('baixar')}Orientações em PDF</button><p class="msg" role="status"></p></div></section>
+    <section class="sec ciano"><div class="largo"><h2>Responsáveis</h2>${contatos()}</div></section>`],
   menor: ['Menor', () => {
     const c = (id, rotulo, extra = '') => `<div><label for="a-${id}">${rotulo}</label><input id="a-${id}" name="${id}" autocomplete="off" ${extra}></div>`;
-    return `<header class="topo"><div class="largo"><h1>Autorização para menor</h1><p>Obrigatória para quem tem menos de 18 anos.</p></div></header>
-    <section class="sec"><div class="largo"><ol class="passos"><li>Preencha os dados abaixo, ou baixe em branco e escreva à mão.</li><li>Imprima. O pai, a mãe ou o responsável legal assina.</li><li>Leve no embarque, junto com um documento com foto do responsável e outro do menor.</li></ol>
-    <form id="aut" novalidate><fieldset><legend>Responsável</legend>${c('responsavel', 'Nome completo', 'maxlength="80"')}<div class="par">${c('parentesco', 'Parentesco', 'placeholder="Pai, mãe…" maxlength="30"')}${c('nacionalidade', 'Nacionalidade', 'maxlength="30"')}${c('rg', 'RG', 'maxlength="20"')}${c('orgao', 'Órgão expedidor', 'maxlength="20"')}${c('cpf', 'CPF', 'inputmode="numeric" maxlength="14"')}${c('telefone', 'Telefone', 'inputmode="tel" maxlength="20"')}</div></fieldset>
+    return `${topo('ciano', 'Menor de 18?', 'A autorização assinada é obrigatória para viajar.')}
+    <section class="sec creme"><div class="largo"><ol class="passos"><li><div>Preencha os dados abaixo, ou baixe em branco e escreva à mão.</div></li><li><div>Imprima. O pai, a mãe ou o responsável legal assina.</div></li><li><div>Leve no embarque, junto com um documento com foto do responsável e outro do menor.</div></li></ol>
+    <form id="aut" class="cartao" style="margin-top:30px" novalidate><fieldset><legend>Responsável</legend>${c('responsavel', 'Nome completo', 'maxlength="80"')}<div class="par">${c('parentesco', 'Parentesco', 'placeholder="Pai, mãe…" maxlength="30"')}${c('nacionalidade', 'Nacionalidade', 'maxlength="30"')}${c('rg', 'RG', 'maxlength="20"')}${c('orgao', 'Órgão expedidor', 'maxlength="20"')}${c('cpf', 'CPF', 'inputmode="numeric" maxlength="14"')}${c('telefone', 'Telefone', 'inputmode="tel" maxlength="20"')}</div></fieldset>
     <fieldset><legend>Menor</legend>${c('menor', 'Nome completo', 'maxlength="80"')}${c('nascimento', 'Data de nascimento', 'inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa"')}</fieldset>
     <p class="dica">Esses dados não são enviados nem guardados: servem só para montar o PDF neste aparelho. O que ficar vazio sai com linha para escrever à mão.</p>
-    <div class="pdfs"><button class="botao" data-pdf="autorizacao">${ico('baixar')}Gerar autorização</button><button type="button" class="botao vazado" data-pdf="branco">${ico('baixar')}Baixar em branco</button></div><p class="msg" role="status"></p></form></div></section>`;
+    <div class="pdfs"><button class="botao" data-pdf="autorizacao">${ico('baixar')}Gerar autorização</button><button type="button" class="botao branco" data-pdf="branco">${ico('baixar')}Baixar em branco</button></div><p class="msg" role="status"></p></form></div></section>`;
   }]
 };
-const SEM_ONIBUS = '<h2>Seu ônibus ainda não foi definido</h2><p>O número e o local do embarque aparecem aqui assim que a divisão for fechada.</p>';
-const contatos = (c = D.contatos) => c.map(c => `<li class="contato"><b>${e(c.nome)}</b><a href="https://wa.me/55${c.tel.replace(/\D/g, '')}">WhatsApp ${e(c.tel)}</a></li>`).join('');
+const contatos = (c = D.contatos) => `<div class="contatos">${c.map(c => `<div class="cartao" style="margin:0"><h3>${e(c.nome)}</h3><a class="botao branco" href="https://wa.me/55${c.tel.replace(/\D/g, '')}" aria-label="WhatsApp de ${e(c.nome)}, ${e(c.tel)}">WhatsApp ${e(c.tel)}</a></div>`).join('')}</div>`;
 const aba = () => { const h = location.hash.slice(1); return Object.hasOwn(TELAS, h) ? h : 'inicio'; };
 let atual = null;
 function desenhar(foco) {
@@ -149,6 +167,7 @@ function desenhar(foco) {
   atual = aba();
   $('#tela').innerHTML = TELAS[atual][1]();
   $('#abas').innerHTML = Object.entries(TELAS).map(([k, [n]]) => `<a href="#${k}"${k === atual ? ' aria-current="page"' : ''}>${ico(k)}${n}</a>`).join('');
+  if (atual === 'inicio') relogio();
   if (atual === 'mala') contar();
   if (atual === 'menor') { mascara($('#a-cpf'), CPF); mascara($('#a-nascimento'), DATA); }
   if (foco) { scrollTo(0, 0); $('#tela').focus({ preventScroll: true }); }
@@ -202,6 +221,7 @@ R.addEventListener('submit', ev => ev.preventDefault(), { signal: CONFIG.sinal }
 R.addEventListener('change', ev => { const i = ev.target.dataset.item; if (i) { S.mala[i] = ev.target.checked; guardar(); contar(); } }, { signal: CONFIG.sinal });
 addEventListener('hashchange', () => desenhar(true), { signal: CONFIG.sinal });
 
+const tique = setInterval(relogio, 1e3); CONFIG.sinal?.addEventListener('abort', () => clearInterval(tique));
 async function copiarPix() {
   let ok = false;
   try { await navigator.clipboard.writeText(S.pagamento.pix); ok = true; } catch { const s = getSelection(), f = document.createRange(); f.selectNodeContents($('.pix')); s.removeAllRanges(); s.addRange(f); }

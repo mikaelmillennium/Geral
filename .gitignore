@@ -1,6 +1,6 @@
 __pycache__/
 # Retiro: conteudo restrito aos participantes e IDs das planilhas (repositorio publico)
-retiro/dados.json
-retiro/planilha-pronta.gs
-retiro/previa.html
-wix/retiro-dados.js
+participante/dados.json
+participante/planilha-pronta.gs
+participante/previa.html
+wix/participante-dados.js
