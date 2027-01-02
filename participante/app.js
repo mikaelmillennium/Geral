@@ -45,7 +45,7 @@ function cpfValido(c) {
   return dv(9) === +c[9] && dv(10) === +c[10];
 }
 function mostrarEntrada(erro = '') {
-  $('#app').hidden = $('#situacao').hidden = $('#barra').hidden = true; $('#entrada').hidden = false; $('#erro').textContent = erro;
+  $('#app').hidden = $('#situacao').hidden = $('#barra').hidden = $('#rodape').hidden = true; $('#entrada').hidden = false; $('#erro').textContent = erro;
   $('#faixa-entrada').innerHTML = faixa(FAIXA);
   $('#campo-nasc').hidden = !CONFIG.pedirNascimento;
   $('#dica').textContent = CONFIG.dica || 'Se o seu CPF não for encontrado, fale com o líder da sua igreja.';
@@ -87,7 +87,7 @@ function conta(p) {
     <p>${s.pago ? `Você já pagou <b>${dinheiro(s.pago)}</b> de ${dinheiro(total)}.` : `É o valor total da sua inscrição, à vista no Pix.`}</p>${p ? pix(p) : ''}</div>`;
 }
 const pix = p => `<b class="pix">${e(p.pix)}</b><div class="pdfs"><button class="botao" id="copiar">Copiar chave Pix</button><a class="botao branco" href="${e(p.comprovante)}">Enviar comprovante</a></div><p class="msg" id="copiado" role="status"></p><p class="dica">${e(p.cartao)}</p>`;
-function barra(texto) { $('#barra').hidden = false; $('#icone').src = IMAGENS.coroa; $('#sair').textContent = texto; }
+function barra(texto) { $('#barra').hidden = false; $('#rodape').hidden = false; $('#icone').src = IMAGENS.coroa; $('#rodape img').src = $('#logo').src; $('#sair').textContent = texto; }
 const mostrar = () => S.status === 'confirmado' ? abrir() : (situacao(), scrollTo(0, 0), $('#situacao').focus({ preventScroll: true }));
 mascara($('#cpf'), CPF); mascara($('#nasc'), DATA);
 $('#login').addEventListener('submit', async ev => {

@@ -58,7 +58,7 @@ input::placeholder{color:#75645F;font-weight:500}
 #login input::placeholder{color:#9A8D86}
 #erro{color:#FF8A80;font-weight:700;min-height:1.55em;margin:9px 0}
 .dica{font-size:14.5px;margin-top:16px}#login .dica{color:var(--fosco)}
-.logo{width:124px;height:auto;margin:auto auto max(26px,env(safe-area-inset-bottom));padding-top:0}
+.logo{width:150px;height:auto;margin:auto auto max(26px,env(safe-area-inset-bottom));padding-top:0}
 
 /* o ingresso de cada pessoa */
 .palco{position:relative;overflow:hidden;padding:46px 0 56px}
@@ -164,7 +164,9 @@ input::placeholder{color:#75645F;font-weight:500}
 fieldset{border:0;padding:0;margin:0}fieldset+fieldset{margin-top:30px;padding-top:26px;border-top:3px dashed var(--tinta)}legend{padding:0;color:var(--vermelho);font-size:30px}fieldset+fieldset legend{float:left;width:100%}fieldset+fieldset legend+*{clear:both}fieldset+fieldset label{padding-top:4px}fieldset+fieldset legend{margin-bottom:12px}
 
 /* barra */
-#app{padding-bottom:calc(84px + env(safe-area-inset-bottom));background:var(--preto)}
+#app{background:var(--preto)}
+#rodape{background:var(--preto);border-top:2px solid var(--preto2);padding:34px 18px max(34px,env(safe-area-inset-bottom));text-align:center}#rodape img{display:block;width:150px;height:auto;margin:auto}
+#app:not([hidden])~#rodape{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
 #barra{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--preto);color:var(--claro);padding:max(8px,env(safe-area-inset-top)) max(18px,calc(50% - 360px)) 8px;border-bottom:2px solid var(--preto2)}
 .marcas{display:flex;align-items:center;gap:12px}.marcas img{width:auto;height:40px}#sair{white-space:nowrap}@media(max-width:359px){.marcas{gap:8px}.marcas img{height:31px}}
 #sair{min-height:44px;padding:6px 18px;border:2px solid var(--claro);border-radius:99px;font-weight:800;font-size:14.5px;line-height:1.2}
