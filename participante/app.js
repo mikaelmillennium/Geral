@@ -63,7 +63,7 @@ function esquecer() { try { localStorage.removeItem(CH); } catch { /* nada guard
 function situacao(aviso = '') {
   const p = S.pagamento, cancelada = S.status === 'cancelada';
   $('#entrada').hidden = $('#app').hidden = true; $('#tela').innerHTML = '';
-  barra('Trocar CPF');
+  barra();
   const el = $('#situacao'); el.hidden = false;
   el.innerHTML = `<section class="palco preto">${COROA}<div class="largo"><div class="ingresso apagado"><div><div class="cima">
     <div class="linha1"><span class="marca">Puro &amp; Simples</span><span class="carimbo">Vaga ${cancelada ? 'cancelada' : 'pendente'}</span></div>
@@ -88,7 +88,7 @@ function conta(p) {
     <p>${s.pago ? `Você já pagou <b>${dinheiro(s.pago)}</b> de ${dinheiro(total)}.` : `É o valor total da sua inscrição, à vista no Pix.`}</p>${p ? pix(p) : ''}</div>`;
 }
 const pix = p => `<b class="pix">${e(p.pix)}</b><div class="pdfs"><button class="botao" id="copiar">Copiar chave Pix</button><a class="botao branco" href="${e(p.comprovante)}">Enviar comprovante</a></div><p class="msg" id="copiado" role="status"></p><p class="dica">${e(p.cartao)}</p>`;
-function barra(texto) { $('#barra').hidden = false; $('#rodape').hidden = false; $('#rodape img').src = $('#logo').src; $('#sair').textContent = texto; $('#falar').innerHTML = ZAP; }
+function barra() { $('#barra').hidden = false; $('#rodape').hidden = false; $('#rodape img').src = $('#logo').src; $('#falar').innerHTML = ZAP; }
 const mostrar = () => S.status === 'confirmado' ? abrir() : (situacao(), scrollTo(0, 0), $('#situacao').focus({ preventScroll: true }));
 mascara($('#cpf'), CPF); mascara($('#nasc'), DATA);
 $('#login').addEventListener('submit', async ev => {
@@ -213,7 +213,7 @@ function contar() {
   $('.feitos').textContent = n === t.length ? 'Tudo pronto!' : `${n} de ${t.length} itens prontos`;
 }
 function abrir() {
-  $('#entrada').hidden = $('#situacao').hidden = true; $('#situacao').innerHTML = ''; $('#app').hidden = false; barra('Sair'); desenhar(true);
+  $('#entrada').hidden = $('#situacao').hidden = true; $('#situacao').innerHTML = ''; $('#app').hidden = false; barra(); desenhar(true);
 }
 
 /* PDF */
