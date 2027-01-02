@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><title>Agenda para o ProPresenter</title>
+<style>
+@font-face{font-family:Montserrat;src:url(../site/fontes/montserrat-latin-wght-normal.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}body{background:#F4F1EA;overflow:hidden;font-family:Montserrat;-webkit-font-smoothing:antialiased}
+#tela{position:relative;overflow:hidden;background:#F7EFE3}
+.abs,#tela i,.bloco,.cartao,.cartao *{position:absolute}
+#tela>i{border-radius:50%}
+.bloco{top:0;z-index:1}.cena{position:absolute;inset:0}
+.tit{position:absolute;left:0;top:0;white-space:nowrap;line-height:.9;color:#C9400F;font-weight:800;letter-spacing:-.055em;transform-origin:0 0}
+.tit small{position:absolute;color:#0E1E2C;font-weight:500;letter-spacing:-.04em;font-size:.4em;line-height:1}
+.cartao{transform-origin:50% 50%}
+.fundo{inset:0;overflow:hidden}
+.corte{inset:0}.corte img{display:block;max-width:none}
+.veu,.brilho{inset:0;overflow:hidden}.brilho b{top:-20%;height:140%;width:30%;transform:skewX(-18deg);background:linear-gradient(90deg,#fff0,#ffffff66,#fff0)}
+.cartao p{white-space:nowrap;line-height:1;letter-spacing:-.04em}
+.selo{display:flex;align-items:center;justify-content:center;border-radius:99px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.fim{position:absolute;z-index:9;inset:0;background:radial-gradient(70% 130% at 50% 30%,#F58A3C,#E64A19 62%,#C93A0E)}
+.fim img{position:absolute;transform:translate(-50%,-50%)}
+</style><div id="tela"></div><script src="agenda.js"></script><script>
+const TELAO=location.hash!=='#hd'; // telão: conteúdo entre 725 e 3125 px, fora da área da bateria
+const F=TELAO?{W:3850,H:1050,blocos:[725],bw:2400}:{W:1920,H:1080,blocos:[160],bw:1600};
+// medidas de cada formato
+const M=TELAO?{tit:215,tx:20,ty:62,cw:432,gap:60,ch:560,topo:425,sobe:50,poke:74,cab:205,dia:112,lin:56,pad:34,r:40,
+            G:{x:200,y:165,w:2000,h:815},kick:70,nome:215,selo:92,fimw:1150}
+          :{tit:190,tx:0,ty:95,cw:288,gap:40,ch:590,topo:415,sobe:48,poke:70,cab:185,dia:82,lin:42,pad:26,r:34,
+            G:{x:60,y:170,w:1480,h:800},kick:54,nome:150,selo:72,fimw:820};
+const DUR=30.4,N=AGENDA.itens.length,T0=5.4,PASSO=3.9,EXP=.75,FIMC=T0+N*PASSO;
+const tela=document.getElementById('tela');tela.style.cssText=`width:${F.W}px;height:${F.H}px`;
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,p)=>a+(b-a)*p,
+ out=p=>1-Math.pow(1-cl(p),4),io=p=>{p=cl(p);return p<.5?8*p**4:1-8*(1-p)**4},seg=(t,a,d)=>cl((t-a)/d);
+const el=(pai,tag,css,html)=>{const e=document.createElement(tag);if(css)e.style.cssText=css;if(html!=null)e.innerHTML=html;pai.appendChild(e);return e};
+// fundo: manchas de luz que se movem devagar e fecham o ciclo
+const manchas=(TELAO?[[.9,.1,1300,'#F0834A',.75],[.5,1.3,1400,'#F7B25A',.8],[.05,.8,1100,'#F3A07A',.6]]
+ :[[.95,.1,900,'#F0834A',.75],[.5,1.15,1100,'#F7B25A',.8],[.02,.85,700,'#F3A07A',.45]])
+ .map(([x,y,r,c,o],k)=>({e:el(tela,'i',`width:${r*2}px;height:${r*2}px;left:${x*F.W-r}px;top:${y*F.H-r}px;opacity:${o};background:radial-gradient(closest-side,${c},${c}88 40%,${c}00)`),k}));
+const blocos=F.blocos.map(x=>{
+  const b=el(tela,'div',`left:${x}px;width:${F.bw}px;height:${F.H}px`);b.className='bloco';
+  const tit=el(b,'div',`font-size:${M.tit}px`,`${AGENDA.titulo}<small>${AGENDA.subtitulo}</small>`);tit.className='tit';
+  const sub=tit.firstElementChild;sub.style.left=M.tit*1.55+'px';sub.style.top=M.tit*1.0+'px';
+  const cs=AGENDA.itens.map((d,i)=>{
+    const c=el(b,'div');c.className='cartao';const o={c,d,i};
+    o.fundo=el(c,'div',`background:radial-gradient(90% 70% at 60% 30%,${d.fundo[0]},${d.fundo[1]})`);o.fundo.className='fundo';
+    const k=o.corte=el(c,'div');k.className='corte';o.img=el(k,'img');o.img.src=`arte/${d.foto}.png`;
+    o.veuP=el(k,'div');o.veuP.className='veu';
+    o.brilho=el(c,'div','','<b></b>');o.brilho.className='brilho';
+    o.p=el(c,'div','inset:0');
+    const alt=d.linhas.length*M.lin*1.18;
+    el(o.p,'p',`left:${M.pad}px;bottom:${M.pad+8+alt}px;font-weight:800;font-size:${M.dia}px;color:${d.texto}`,d.dia);
+    d.linhas.forEach((l,j)=>el(o.p,'p',`left:${M.pad}px;bottom:${M.pad+(d.linhas.length-1-j)*M.lin*1.18}px;font-weight:${j==d.linhas.length-1||i==0?700:500};font-size:${M.lin}px;color:${d.texto}`,l));
+    o.g=el(c,'div','inset:0');o.txt=[];
+    // textos grandes
+    const esq=i%2==1,cx=esq?M.G.w*.062:M.G.w*(TELAO?.5:.515),sz=M.nome*(Math.max(...d.nome.map(n=>n.length))>9?.7:d.nome.length>1?.84:TELAO?1.15:1);
+    const H=M.kick*1.35+d.nome.length*sz*.98+(d.selos.length?M.selo*1.85:0);
+    let y=(M.G.h-H)/2;
+    o.txt.push(el(o.g,'p',`left:${cx}px;top:${y}px;font-size:${M.kick}px;font-weight:600;color:${d.texto}`,d.quando));y+=M.kick*1.35;
+    d.nome.forEach(n=>{o.txt.push(el(o.g,'p',`left:${cx-4}px;top:${y}px;font-size:${sz}px;font-weight:800;letter-spacing:-.055em;color:${d.texto}`,n));y+=sz*.98});
+    let sx=cx;y+=M.selo*.42;d.selos.forEach(s=>{const w=s.length*M.selo*.42+M.selo*1.1;const e=el(o.g,'div',`left:${sx}px;top:${y}px;width:${w}px;height:${M.selo*1.38}px;font-size:${M.selo*.72}px;background:${d.selo[0]};color:${d.selo[1]}`,s);e.className='selo';o.txt.push(e);sx+=w+18});
+    o.esq=esq;return o});
+  return{b,tit,cs}});
+const fim=el(tela,'div');fim.className='fim';
+const logos=F.blocos.map(x=>{const e=el(fim,'img',`left:${x+F.bw/2}px;top:${F.H/2}px;width:${M.fimw}px`);e.src='arte/nova-vida-tijuca.svg';return e});
+function cartao(o,t){
+  const{c,d,i}=o,G=M.G,ini=T0+i*PASSO,
+   e0=seg(t,2.35+i*.13,.95),ent=out(e0),p=io(seg(t,ini,EXP))*(1-io(seg(t,ini+PASSO-.45,EXP))),lt=t-ini,
+   mov=Math.sin(Math.PI*cl(p)); // mais desfocado no meio do caminho
+  const s={x:i*(M.cw+M.gap),y:M.topo-i*M.sobe+mix(F.H*.75,0,ent)+Math.sin((t/DUR)*Math.PI*8+i)*2.8,w:M.cw,h:M.ch};
+  const x=mix(s.x,G.x,p),y=mix(s.y,G.y,p),w=mix(s.w,G.w,p),h=mix(s.h,G.h,p),r=mix(M.r,M.r*1.7,p);
+  c.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${p>0?50:i};visibility:${e0>0?'visible':'hidden'};transform:rotate(${(1-ent)*6}deg);filter:${mov>.03||(ent<.97)?`blur(${(mov*7+(1-ent)*10).toFixed(2)}px)`:'none'}`;
+  o.fundo.style.borderRadius=r+'px';o.fundo.style.boxShadow=`0 ${mix(14,34,p)}px ${mix(30,80,p)}px rgba(90,35,10,${mix(.2,.34,p)})`;
+  const clip=`inset(-400px 0 0 0 round 0 0 ${r}px ${r}px)`;o.corte.style.clipPath=clip;
+  const im=o.img,ar=im.naturalWidth/im.naturalHeight;
+  const pw=M.cab/d.cabeca,ph=pw/ar,pl=s.w/2-d.rosto*pw,pt=-M.poke;
+  let gh,gw,gl,gt;
+  gh=G.h+95;gw=gh*ar;if(gw>G.w*.62){gw=G.w*.62;gh=gw/ar}gl=G.w*((o.esq?.75:.25)+(d.desloca||0))-d.rosto*gw;gt=G.h-gh;
+  const vivo=1+.035*cl(lt/PASSO)*p; // zoom lento na foto
+  im.style.cssText=`left:${mix(pl,gl,p)}px;top:${mix(pt,gt,p)}px;width:${mix(pw,gw,p)}px;height:${mix(ph,gh,p)}px;transform-origin:50% 100%;transform:scale(${vivo})`;
+  const cor=d.fundo[1],grad=(a,b)=>`linear-gradient(180deg,${cor}00 ${a}%,${cor} ${b}%)`;
+  const fimFoto=(pt+ph)/s.h*100;
+  o.veuP.style.cssText=`opacity:${1-p};background:${grad(Math.min(fimFoto-22,42),Math.min(fimFoto-1,62))};border-radius:${r}px`;
+  o.brilho.style.borderRadius=r+'px';o.brilho.firstChild.style.left=mix(-60,160,seg(lt,.75,1.3))+'%';o.brilho.style.opacity=p>.9?.8:0;
+  o.p.style.opacity=cl(1-p*3.2);
+  o.txt.forEach((e,j)=>{const q=out(seg(lt,.5+j*.13,.7)),s2=1-seg(lt,PASSO-.55,.3);e.style.opacity=q*s2;e.style.transform=`translateY(${(1-q)*46}px)`;e.style.filter=q<.98?`blur(${(1-q)*14}px)`:'none'});
+  return p}
+window.seek=t=>{
+  manchas.forEach(({e,k})=>{const a=t/DUR*2*Math.PI+k*1.7;e.style.transform=`translate(${Math.sin(a)*F.H*.14}px,${Math.cos(a)*F.H*.1}px)`});
+  // abertura: o laranja do fim se abre em círculo; no fim ele volta, então o vídeo emenda
+  const ab=io(seg(t,.25,1)),fe=io(seg(t,FIMC+2.1,.95)),R=Math.hypot(F.W,F.H);
+  fim.style.visibility=ab<1||fe>0?'visible':'hidden';
+  const cent=F.blocos.map(x=>x+F.bw/2);
+  if(fe>0){const r=fe*F.W*.62;fim.style.maskImage='none';
+    fim.style.clipPath=fe>=1?'none':`path('${cent.map(x=>`M${x-r},${F.H/2}a${r},${r} 0 1,0 ${2*r},0a${r},${r} 0 1,0 ${-2*r},0Z`).join('')}')`;}
+  else{fim.style.clipPath='none';const r=ab*F.W*.62;
+    fim.style.maskImage=ab>0?cent.map(x=>`radial-gradient(circle at ${x}px ${F.H/2}px,transparent ${r}px,#000 ${r+1}px)`).join(','):'none';fim.style.maskComposite='intersect'}
+  const lo=fe>0?out(seg(t,FIMC+2.65,.8)):1-seg(t,.1,.35);
+  logos.forEach(l=>{l.style.opacity=lo;l.style.transform=`translate(-50%,-50%) scale(${fe>0?mix(.86,1,lo):1})`;l.style.filter=fe>0&&lo<.98?`blur(${(1-lo)*14}px)`:'none'});
+  blocos.forEach(({b,tit,cs})=>{
+    let pm=0;cs.forEach(o=>{pm=Math.max(pm,cartao(o,t))});
+    cs.forEach(o=>{if(o.c.style.zIndex!=='50'&&pm>.02)o.c.style.filter=`blur(${pm*9}px)`,o.c.style.opacity=1-pm*.55});
+    const q=out(seg(t,.75,.8)),m=io(seg(t,1.85,.8)),E=1.75,K=TELAO?.74:.76,tw=tit.offsetWidth,lw=Math.max(tw,tit.firstElementChild.offsetLeft+tit.firstElementChild.offsetWidth);
+    const X=mix((F.bw-lw*E)/2,M.tx,m),Y=mix(F.H/2-M.tit*E*.72,M.ty,m),S=mix(E,K,m);
+    tit.style.transform=`translate(${X}px,${Y+(1-q)*50}px) scale(${S})`;tit.style.opacity=q*(1-pm*.75);
+    const bl=(1-q)*16+Math.sin(Math.PI*m)*6+pm*9;tit.style.filter=bl>.2?`blur(${bl}px)`:'none'})};
+window.DUR=DUR;window.pronto=Promise.all([document.fonts.load('800 40px Montserrat'),...[...document.images].map(i=>i.decode())]).then(()=>seek(0));
+if(location.search==='?ver'){tela.style.zoom=innerWidth/F.W;const z=performance.now();(function f(){seek((performance.now()-z)/1000%DUR);requestAnimationFrame(f)})()}
+</script>
