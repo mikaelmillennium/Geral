@@ -192,6 +192,11 @@ function pdfGuia(D, L) {
     d.setFont('Montserrat', 'bold').setFontSize(9).text(n, x + 23.5, y + 8.6);
     d.setFont('Montserrat', 'normal').setFontSize(8.6).text(r, x + 23.5, y + 9.2 + n.length * 3.7);
   }
+  if (!D.onibus.length) {
+    caixa(d, X, y, W, 29, CIANO);
+    cartaz(d, 'Ônibus e local a definir', X + 6, y + 13, 22, TINTA);
+    d.setFont('Montserrat', 'bold').setFontSize(9.6).text('O seu vai aparecer em novavida.org.br/retiro-2027-participante.', X + 6, y + 22);
+  }
   y += 37;
   const regras = { titulo: 'Regras do ônibus', itens: D.regrasOnibus.map(t => ({ t })), marca: 'ponto', escuro: true };
   if (y + medir(regras, W) > FIM + 4) y = pagina();

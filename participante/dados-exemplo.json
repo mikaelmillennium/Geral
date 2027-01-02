@@ -25,23 +25,10 @@
       "rua": "Rua Visconde de Abaeté, 33"
     }
   },
-  "onibus": [
-    {
-      "n": 1,
-      "embarque": "tijuca"
-    },
-    {
-      "n": 2,
-      "embarque": "tijuca"
-    },
-    {
-      "n": 3,
-      "embarque": "vila"
-    }
-  ],
+  "onibus": [],
   "regrasOnibus": [
     "Não há nenhuma possibilidade de trocar de ônibus. Siga o ônibus e o embarque que foram definidos para você.",
-    "Os três ônibus saem no mesmo dia e no mesmo horário, mesmo de locais diferentes.",
+    "Todos os ônibus saem no mesmo dia e no mesmo horário, mesmo de locais diferentes.",
     "Não há nenhuma parada depois do embarque, nem na ida nem na volta.",
     "Na volta, cada ônibus retorna ao local do embarque, salvo se o líder comunicar mudança."
   ],

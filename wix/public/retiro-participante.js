@@ -574,6 +574,11 @@ function pdfGuia(D, L) {
     d.setFont('Montserrat', 'bold').setFontSize(9).text(n, x + 23.5, y + 8.6);
     d.setFont('Montserrat', 'normal').setFontSize(8.6).text(r, x + 23.5, y + 9.2 + n.length * 3.7);
   }
+  if (!D.onibus.length) {
+    caixa(d, X, y, W, 29, CIANO);
+    cartaz(d, 'Ônibus e local a definir', X + 6, y + 13, 22, TINTA);
+    d.setFont('Montserrat', 'bold').setFontSize(9.6).text('O seu vai aparecer em novavida.org.br/retiro-2027-participante.', X + 6, y + 22);
+  }
   y += 37;
   const regras = { titulo: 'Regras do ônibus', itens: D.regrasOnibus.map(t => ({ t })), marca: 'ponto', escuro: true };
   if (y + medir(regras, W) > FIM + 4) y = pagina();
@@ -738,7 +743,7 @@ function relogio() {
   } else el.innerHTML = `<div class="agora">${h < D.fim ? 'Está acontecendo!' : h === D.fim ? 'Hoje é dia de voltar' : 'Até o próximo retiro'}</div>`;
 }
 function embarque(o) {
-  if (!o) return '<div class="cartao"><h3>Seu ônibus ainda não foi definido</h3><p style="margin-top:8px">O número e o local do embarque aparecem aqui assim que a divisão for fechada.</p></div>';
+  if (!o) return '<div class="cartao"><h3>Seu ônibus ainda não foi definido</h3><p style="margin-top:8px">O número e o local do embarque aparecem aqui assim que a divisão dos ônibus for feita.</p></div>';
   const m = D.embarques[o.embarque];
   return `<div class="cartao meu"><div class="linhaonibus"><b class="placa">${o.n}</b><div><h3>Seu ônibus é o ${o.n}</h3><p>Sai da ${e(m.nome)}</p></div></div>
   <dl class="viagem"><dt>${e(D.chegada)}</dt><dd>Chegue a partir desse horário</dd><dt>${e(D.saida)}</dt><dd>Saída, no máximo. O ônibus não espera nem para depois</dd></dl>
@@ -768,7 +773,7 @@ const TELAS = {
     const o = meuOnibus();
     return `${topo('ciano', 'Embarque', `${umDia(D.inicio)}, a partir das ${e(D.chegada)}.`)}
     <section class="sec creme"><div class="largo">${embarque(o)}
-    <h2 style="margin-top:46px">Os três ônibus</h2>${D.onibus.map(b => { const m = D.embarques[b.embarque]; return `<div class="cartao linhaonibus"><b class="placa">${b.n}</b><div><b>${e(m.nome)}</b><br>${e(m.rua)}</div></div>`; }).join('')}</div></section>
+    ${D.onibus.length ? '<h2 style="margin-top:46px">Todos os ônibus</h2>' : ''}${D.onibus.map(b => { const m = D.embarques[b.embarque]; return `<div class="cartao linhaonibus"><b class="placa">${b.n}</b><div><b>${e(m.nome)}</b><br>${e(m.rua)}</div></div>`; }).join('')}</div></section>
     <section class="sec preto"><div class="largo"><h2>Regras</h2><ul class="regras">${D.regrasOnibus.map(t => `<li>${ico('certo')}<span>${e(t)}</span></li>`).join('')}</ul></div></section>
     <section class="sec vermelho"><div class="largo"><h2>A volta</h2><p>${umDia(D.fim)}, com saída do sítio prevista para as ${e(D.volta)}${o ? `. O ônibus ${o.n} volta para a ${e(D.embarques[o.embarque].nome)}` : ''}.</p></div></section>`;
   }],

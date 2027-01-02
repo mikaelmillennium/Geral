@@ -26,6 +26,8 @@ Não mexa em `Backend/retiro.js`: ele é da página pública e dos comprovantes.
 
 Edite `dados.json` (fora do git; o modelo é `dados-exemplo.json`), rode `python3 participante/empacotar.py` e cole de novo `wix/participante-dados.js`. Com `"pedirNascimento": true` a entrada pede também a data de nascimento; nesse caso cole também `retiro-participante.js`.
 
+Enquanto a divisão dos ônibus não sai, `"onibus"` fica `[]` e o app e o PDF mostram "a definir". Quando sair, liste cada ônibus e o embarque: `[{ "n": 1, "embarque": "tijuca" }]`, com os locais de `"embarques"`. O número de cada pessoa vem da aba Ônibus da planilha.
+
 ## Testar
 
     python3 participante/empacotar.py
