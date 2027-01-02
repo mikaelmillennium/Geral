@@ -29,6 +29,10 @@ nucleo = f"""const IMAGENS = {j(imagens)}, FONTES_PDF = {j(fontes_pdf)};
 const jspdf = (() => {{ const exports = {{}}, module = {{ exports }}; let define;
 {jspdf}
 return exports; }})();
+// qrcode-generator 1.4.4, (c) 2009 Kazuhiko Arase, licenca MIT.
+const qrcode = (() => {{ const exports = {{}}, module = {{ exports }}; let define;
+{le('vendor/qrcode.min.js')}
+return module.exports; }})();
 {le('pdf.js')}
 function app(CONFIG) {{
 {le('app.js')}

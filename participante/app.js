@@ -140,7 +140,7 @@ const TELAS = {
     ${faixa(FAIXA)}
     ${S.saldo ? `<section class="sec creme"><div class="largo"><h2>Seu pagamento</h2>${conta(D.pagamento)}</div></section>` : ''}
     <section class="sec ${S.saldo ? 'ciano' : 'creme'}"><div class="largo"><h2>Antes de viajar</h2><ul class="atalhos">
-      ${atalho('guia', 'Orientações', 'Leia antes de viajar')}${atalho('mala', 'Arrume a mala', feitos ? `${feitos} de ${itens().length} itens prontos` : 'Marque o que já separou')}${atalho('menor', 'Menor de 18?', 'Leve a autorização assinada')}${atalho('onibus', 'Embarque', o ? `Ônibus ${o.n}, às ${e(D.saida)}` : 'Locais, horários e regras')}</ul></div></section>
+      ${atalho('guia', 'Orientações', 'Leia antes de viajar')}${atalho('mala', 'O que levar', feitos ? `${feitos} de ${itens().length} itens prontos` : 'Marque o que já separou')}${atalho('menor', 'Menor de 18?', 'Leve a autorização assinada')}${atalho('onibus', 'Embarque', o ? `Ônibus ${o.n}, às ${e(D.saida)}` : 'Locais, horários e regras')}</ul></div></section>
     <section class="sec vermelho"><div class="largo"><h2>O sítio</h2><p><b>${e(l.nome)}</b>, ${e(l.cidade)}. ${l.endereco ? e(l.endereco) : 'O endereço completo aparece aqui assim que for confirmado.'}</p>${l.endereco ? `<a class="link" href="${e(mapa(l.nome, l.endereco, l.cidade))}">Ver no mapa</a>` : ''}</div>
       <div class="fotos" tabindex="0" role="group" aria-label="Fotos do sítio">${[['aerea', 'Visto de cima'], ['toboagua', 'Toboágua'], ['noite', 'Noites no sítio'], ['salao', 'Salão das festas']].map(([k, t]) => `<figure><img src="${IMAGENS[k]}" width="600" height="450" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div>
       <div class="largo"><p>A volta é ${semana(D.fim)}, ${diaMes(D.fim)}, com saída do sítio prevista para as ${e(D.volta)}.</p></div></section>
@@ -155,7 +155,7 @@ const TELAS = {
     <section class="sec preto"><div class="largo"><h2>Regras</h2><ul class="regras">${D.regrasOnibus.map(t => `<li>${ico('certo')}<span>${e(t)}</span></li>`).join('')}</ul></div></section>
     <section class="sec vermelho"><div class="largo"><h2>A volta</h2><p>${umDia(D.fim)}, com saída do sítio prevista para as ${e(D.volta)}${o ? `. O ônibus ${o.n} volta para a ${e(D.embarques[o.embarque].nome)}` : ''}.</p></div></section>`;
   }],
-  mala: ['Mala', () => `${topo('vermelho', 'Sua mala', 'Leve somente o necessário. As marcas ficam salvas neste aparelho.', '<div class="progresso"><i></i></div><p class="feitos" role="status"></p>')}
+  mala: ['O que levar', () => `${topo('vermelho', 'O que levar', 'Leve somente o necessário. As marcas ficam salvas neste aparelho.', '<div class="progresso"><i></i></div><p class="feitos" role="status"></p>')}
     <section class="sec creme"><div class="largo mala">${D.levar.map(g => `<div class="cartao"><h3>${e(g.grupo)}</h3>${g.itens.map(i => `<label><input type="checkbox" data-item="${e(i.id)}"${S.mala[i.id] ? ' checked' : ''}><span>${e(i.t)}${i.obs ? `<small>${e(i.obs)}</small>` : ''}</span></label>`).join('')}</div>`).join('')}</div></section>
     <section class="sec preto"><div class="largo"><h2>Não leve</h2><ul class="regras nao">${D.naoLevar.map(t => `<li>${ico('x')}<span>${e(t)}</span></li>`).join('')}</ul></div></section>`],
   guia: ['Guia', () => `${topo('preto', 'Orientações', 'Leia tudo antes de viajar. Vale para todos, do embarque à volta.')}
@@ -194,7 +194,7 @@ function desenhar(foco) {
 function contar() {
   const t = itens(), n = t.filter(i => S.mala[i.id]).length;
   $('.progresso i').style.width = n / t.length * 100 + '%';
-  $('.feitos').textContent = n === t.length ? 'Mala pronta!' : `${n} de ${t.length} itens prontos`;
+  $('.feitos').textContent = n === t.length ? 'Tudo pronto!' : `${n} de ${t.length} itens prontos`;
 }
 function abrir() {
   $('#entrada').hidden = $('#situacao').hidden = true; $('#situacao').innerHTML = ''; $('#app').hidden = false; barra('Sair'); desenhar(true);

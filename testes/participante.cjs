@@ -26,12 +26,12 @@ const s=http.createServer(async(q,r)=>{if(q.url==='/app.js'){r.writeHead(200,{'c
  cai=true;await f.locator('#verificar').click();await f.getByText('Não deu para verificar').waitFor();cai=false;await p.evaluate(()=>{location.hash=''});
  // pagou: libera
  assert.match(await f.locator('.conta .valor').textContent(),/779,00/);status='confirmado';saldo={pago:250,falta:529};await f.locator('#verificar').click();await f.getByText('Oi, Ana!').waitFor();assert.match(await f.locator('.conta .valor').textContent(),/529,00/);assert.equal(await f.locator('#rodape img').isVisible(),true);assert.match(await f.locator('.grupo').getAttribute('href'),/^https:\/\/(wa\.me\/55\d{11}\?text=|chat\.whatsapp\.com\/)/);await f.locator('#copiar').click();await f.getByText('Chave Pix copiada').waitFor();await foto('3inicio');await lado();
- for(const [k,n] of [['onibus','Ônibus'],['mala','Mala'],['guia','Guia'],['menor','Menor']]){await f.locator('#abas').getByText(n,{exact:true}).click();await f.locator(`#abas a[href="#${k}"][aria-current]`).waitFor();await foto('4'+k);await lado()}
+ for(const [k,n] of [['onibus','Ônibus'],['mala','O que levar'],['guia','Guia'],['menor','Menor']]){await f.locator('#abas').getByText(n,{exact:true}).click();await f.locator(`#abas a[href="#${k}"][aria-current]`).waitFor();await foto('4'+k);await lado()}
  const pdf=async(sel,n)=>{const [d]=await Promise.all([p.waitForEvent('download'),f.locator(sel).first().click()]);const x=await d.path();assert.equal(fs.readFileSync(x).subarray(0,4).toString(),'%PDF');if(F)fs.copyFileSync(x,`${F}/${n}.pdf`);assert.match(d.suggestedFilename(),/^retiro-2027-.*\.pdf$/)};
  await pdf('[data-pdf=branco]','branco');await f.locator('#a-responsavel').fill('Maria Aparecida Souza de Oliveira');await f.locator('#a-menor').fill('Ana Maria Souza de Oliveira');await f.locator('#a-cpf').pressSequentially('11144477735');await f.locator('#a-nascimento').pressSequentially('05032010');await pdf('[data-pdf=autorizacao]','preenchida');
  assert(!(await p.evaluate(()=>localStorage.retiro2027)).includes('Aparecida'));
  await f.locator('#abas').getByText('Guia',{exact:true}).click();await pdf('[data-pdf=guia]','guia');
- await f.locator('#abas').getByText('Mala',{exact:true}).click();await f.locator('[data-item=biblia]').check();
+ await f.locator('#abas').getByText('O que levar',{exact:true}).click();await f.locator('[data-item=biblia]').check();
  // sem internet vale o guardado; se voltar a pendente, o conteudo guardado some
  cai=true;await p.reload();await f.getByText('1 de ').first().waitFor();cai=false;
  status='pendente';await p.reload();await f.getByText('risco de ser cancelada').waitFor();await nada();

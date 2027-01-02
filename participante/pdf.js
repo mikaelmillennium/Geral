@@ -18,6 +18,19 @@ function novo(titulo) {
   return d;
 }
 
+// Codigo QR em vetor, sobre branco com a margem que os leitores pedem; no PDF aberto, tambem e um link.
+function qr(d, link, x, y, lado) {
+  const q = qrcode(0, 'M'); q.addData(link); q.make();
+  const n = q.getModuleCount(), m = lado / (n + 8);
+  d.setFillColor(...BRANCO).rect(x, y, lado, lado, 'F').setFillColor(0, 0, 0);
+  for (let l = 0; l < n; l++) for (let c = 0; c < n; c++) {
+    if (!q.isDark(l, c)) continue;
+    let k = 1; while (c + k < n && q.isDark(l, c + k)) k++;
+    d.rect(x + (c + 4) * m, y + (l + 4) * m, k * m, m + .02, 'F'); c += k;
+  }
+  d.link(x, y, lado, lado, { url: link });
+}
+
 // Texto corrido com trechos em negrito, linhas para preencher e notas numeradas.
 // trecho: 'texto' | {b:'negrito'} | {v:valor, mm:largura da linha vazia, n:nota}
 function paragrafo(d, trechos, x, y, largura, passo, corpo) {
@@ -225,9 +238,18 @@ function pdfGuia(D, L) {
   const x2 = X + C + V;
   caixa(d, x2, y, C, 50, CIANO, TINTA);
   cartaz(d, 'Fale com a gente', x2 + 6, y + 12, 19, TINTA);
-  let cy = y + 20;
-  for (const c of D.contatos) { d.setFont('Montserrat', 'bold').setFontSize(10).setTextColor(...TINTA).text(c.nome, x2 + 6, cy); d.setFont('Anton', 'normal').setFontSize(13).text(c.tel, x2 + C - 6, cy + .3, { align: 'right' }); cy += 7.5; }
-  d.setFont('Montserrat', 'normal').setFontSize(8.8).text(d.splitTextToSize(D.grupo, C - 12), x2 + 6, cy + 1);
+  if (D.grupoLink) {
+    const lado = 33, qx = x2 + C - lado - 5, qy = y + 13.5, tx = x2 + 6, tl = qx - tx - 3, c = D.contatos[0];
+    qr(d, D.grupoLink, qx, qy, lado);
+    d.setTextColor(...TINTA).setFont('Montserrat', 'bold').setFontSize(10).text(c.nome, tx, y + 19);
+    d.setFont('Anton', 'normal').setFontSize(14).text(c.tel, tx, y + 25.5);
+    d.setFont('Montserrat', 'bold').setFontSize(10).text('Grupo no WhatsApp', tx, y + 35);
+    d.setFont('Montserrat', 'normal').setFontSize(8.8).text(d.splitTextToSize('Aponte a câmera para o código ou toque nele.', tl), tx, y + 39.5);
+  } else {
+    let cy = y + 20;
+    for (const c of D.contatos) { d.setFont('Montserrat', 'bold').setFontSize(10).setTextColor(...TINTA).text(c.nome, x2 + 6, cy); d.setFont('Anton', 'normal').setFontSize(13).text(c.tel, x2 + C - 6, cy + .3, { align: 'right' }); cy += 7.5; }
+    d.setFont('Montserrat', 'normal').setFontSize(8.8).text(d.splitTextToSize(D.grupo, C - 12), x2 + 6, cy + 1);
+  }
 
   const n = d.getNumberOfPages();
   for (let i = 1; i <= n; i++) {
