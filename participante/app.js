@@ -138,12 +138,12 @@ const TELAS = {
       <dl><div><dt>Quando</dt><dd>${+D.inicio.slice(8)} a ${diaMes(D.fim)}</dd></div><div><dt>Onde</dt><dd>${e(l.nome)}</dd></div><div><dt>Ônibus</dt><dd>${o ? 'Número ' + o.n : 'A definir'}</dd></div><div><dt>Saída</dt><dd>${semana(D.inicio).split('-')[0]}, ${e(D.saida)}</dd></div></dl></div>
       <div class="canhoto"><div class="relogio" id="relogio" role="timer" aria-label="Tempo até a saída"></div></div></div></div></div></section>
     ${faixa(FAIXA)}
-    ${S.saldo ? `<section class="sec creme"><div class="largo"><h2>Seu pagamento</h2>${conta(D.pagamento)}</div></section>` : ''}
-    <section class="sec ${S.saldo ? 'ciano' : 'creme'}"><div class="largo"><h2>Antes de viajar</h2><ul class="atalhos">
+    <section class="sec creme"><div class="largo"><h2>Datas e horários</h2>${agenda(o)}</div></section>
+    ${S.saldo ? `<section class="sec ciano"><div class="largo"><h2>Seu pagamento</h2>${conta(D.pagamento)}</div></section>` : ''}
+    <section class="sec ${S.saldo ? 'creme' : 'ciano'}"><div class="largo"><h2>Antes de viajar</h2><ul class="atalhos">
       ${atalho('guia', 'Orientações', 'Leia antes de viajar')}${atalho('mala', 'O que levar e não levar', feitos ? `${feitos} de ${itens().length} itens prontos` : 'Marque o que já separou')}${atalho('menor', 'Menor de 18?', 'Leve a autorização assinada')}${atalho('onibus', 'Embarque', o ? `Ônibus ${o.n}, às ${e(D.saida)}` : 'Locais, horários e regras')}</ul></div></section>
     <section class="sec vermelho"><div class="largo"><h2>O sítio</h2>${l.endereco ? `<p><b>${e(l.nome)}</b><br>${e(l.endereco)}<br>${e(l.cidade)}</p><a class="botao branco" style="margin-top:18px" href="${e(mapa(l.nome, l.endereco, l.cidade))}">Ver no mapa</a>` : `<p><b>${e(l.nome)}</b>, ${e(l.cidade)}. O endereço completo aparece aqui assim que for confirmado.</p>`}</div>
-      <div class="fotos" tabindex="0" role="group" aria-label="Fotos do sítio">${[['aerea', 'Visto de cima'], ['toboagua', 'Toboágua'], ['noite', 'Noites no sítio'], ['salao', 'Salão das festas']].map(([k, t]) => `<figure><img src="${IMAGENS[k]}" width="600" height="450" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div>
-      <div class="largo"><p>A volta é ${semana(D.fim)}, ${diaMes(D.fim)}, com saída do sítio prevista para as ${e(D.volta)}.</p></div></section>
+      <div class="fotos" tabindex="0" role="group" aria-label="Fotos do sítio">${[['aerea', 'Visto de cima'], ['toboagua', 'Toboágua'], ['noite', 'Noites no sítio'], ['salao', 'Salão das festas']].map(([k, t]) => `<figure><img src="${IMAGENS[k]}" width="600" height="450" alt=""><figcaption>${t}</figcaption></figure>`).join('')}</div></section>
     <section class="sec preto"><div class="largo"><h2>Para imprimir</h2><div class="pdfs"><button class="botao" data-pdf="guia">${ico('baixar')}Orientações em PDF</button><button class="botao branco" data-pdf="branco">${ico('baixar')}Autorização em branco</button></div><p class="msg" role="status"></p></div></section>
     <section class="sec creme"><div class="largo"><h2>Fale com a gente</h2>${grupo()}${contatos()}</div></section>`;
   }],
@@ -173,6 +173,12 @@ const TELAS = {
     <div class="pdfs"><button class="botao" data-pdf="autorizacao">${ico('baixar')}Gerar autorização</button><button type="button" class="botao branco" data-pdf="branco">${ico('baixar')}Baixar em branco</button></div><p class="msg" role="status"></p></form></div></section>`;
   }]
 };
+// Ida e retorno na pagina inicial. Horario vazio nos dados aparece como "A definir".
+function agenda(o) {
+  const igreja = o && D.embarques[o.embarque].nome;
+  const dia = (titulo, data, linhas) => `<div class="cartao dia"><h3>${titulo}</h3><p>${umDia(data)}</p><dl>${linhas.map(([h, t, obs]) => `<div><dt>${t}<small>${e(obs)}</small></dt><dd${h ? '' : ' class="vago"'}>${h ? e(h) : 'A definir'}</dd></div>`).join('')}</dl></div>`;
+  return `<div class="dias">${dia('Ida', D.inicio, [[D.chegada, 'Check-in na igreja', igreja || 'Chegue a partir desse horário'], [D.saida, 'Saída do ônibus', 'Pontual, sem espera'], [D.chegadaSitio, 'Chegada no sítio', `${D.local.nome}, ${D.local.cidade}`]])}${dia('Retorno', D.fim, [[D.volta, 'Saída do sítio', igreja ? `De volta para: ${igreja}` : 'De volta para a igreja do embarque']])}</div>`;
+}
 const contatos = (c = D.contatos) => `<div class="contatos">${c.map(c => `<div class="cartao" style="margin:0"><h3>${e(c.nome)}</h3><a class="botao branco" href="https://wa.me/55${c.tel.replace(/\D/g, '')}" aria-label="WhatsApp de ${e(c.nome)}, ${e(c.tel)}">WhatsApp ${e(c.tel)}</a></div>`).join('')}</div>`;
 const ZAP = '<svg class="zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
 // Com o convite em grupoLink, entra direto; sem ele, pede o convite ao primeiro responsavel.

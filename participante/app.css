@@ -98,6 +98,10 @@ input::placeholder{color:#75645F;font-weight:500}
 
 .conta .rotulo{font-weight:800}
 .conta .valor{font:400 clamp(48px,15vw,76px)/1.15 var(--cartaz);color:var(--vermelho)}
+.dias{display:grid;gap:20px}.dias .cartao{margin:0}.dia>p{font-weight:700;color:var(--vermelho);margin-top:2px}
+.dia dl>div{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:2px solid var(--papel)}.dia dl>div:first-child{border-top:0}.dia dl>div:last-child{padding-bottom:0}
+.dia dt{font-weight:700}.dia dt small{display:block;font-weight:500;font-size:14px;color:var(--cinza)}
+.dia dd{flex:none;font:400 32px/1 var(--cartaz)}.dia dd.vago{font-size:19px;text-transform:uppercase;color:var(--cinza)}
 .conta .progresso{margin:10px 0 14px}
 .conta .pix,.passos+.pix{margin-top:18px}
 .quitada{display:flex;align-items:center;gap:16px}.quitada .bola{margin:0;background:var(--ciano);color:var(--tinta)}
@@ -182,8 +186,8 @@ fieldset{border:0;padding:0;margin:0}fieldset+fieldset{margin-top:30px;padding-t
 #abas a{justify-content:flex-start;padding-block:7px 8px;line-height:1.15}#abas span{display:block;text-align:center}#abas a span+span{margin-top:-3px}
 #abas a[aria-current]{background:var(--ciano);color:var(--tinta)}
 #abas a[aria-current] .ico{animation:pula .4s var(--mola)}
-@media(max-width:374px){#abas{gap:0;padding-inline:3px}#abas a{font-size:11px;padding:0 2px}}
+@media(max-width:374px){.atalhos b,.atalhos h3{font-size:19px}#abas{gap:0;padding-inline:3px}#abas a{font-size:11px;padding:0 2px}}
 
-@media(min-width:620px){.par,.pdfs,.contatos{grid-template-columns:1fr 1fr}.atalhos{grid-template-columns:repeat(4,1fr)}.sec{padding:68px 0}.ingresso dl{grid-template-columns:repeat(4,auto)}.ingresso .cima{padding:30px 36px}.canhoto{padding:0 36px}.coroa{right:-20%;width:110%}.faixa span{font-size:29px}}
+@media(min-width:620px){.dias{grid-template-columns:1fr 1fr;align-items:start}.par,.pdfs,.contatos{grid-template-columns:1fr 1fr}.atalhos{grid-template-columns:repeat(4,1fr)}.sec{padding:68px 0}.ingresso dl{grid-template-columns:repeat(4,auto)}.ingresso .cima{padding:30px 36px}.canhoto{padding:0 36px}.coroa{right:-20%;width:110%}.faixa span{font-size:29px}}
 @media(prefers-reduced-motion:no-preference){.ingresso{animation:cai .6s var(--mola) both}@keyframes cai{from{transform:translateY(-26px) rotate(-4deg);opacity:0}}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
