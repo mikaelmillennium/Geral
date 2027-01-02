@@ -200,5 +200,8 @@ fieldset{border:0;padding:0;margin:0}fieldset+fieldset{margin-top:30px;padding-t
 #abas{order:-1;position:sticky;inset:0 auto auto;top:0;gap:6px;height:64px;align-items:center;padding:0 18px;border-top:0;border-bottom:3px solid var(--tinta)}
 #abas a{flex:0 0 auto;max-width:none;min-height:46px;flex-direction:row;justify-content:center;gap:9px;padding:0 16px;border-radius:99px;font-size:15px}
 #abas a:not([aria-current]):hover{background:var(--preto2)}#abas .ico{width:21px;height:21px}#abas a>span{display:inline}#abas a span+span{margin:0 0 0 -5px}
-.escolha{top:64px}#levar,#naolevar{scroll-margin-top:138px}#horarios,[data-fale]{scroll-margin-top:64px}
+.escolha{display:none}.listas{display:grid;grid-template-columns:1fr 1fr}.listas h2{font-size:40px}
+.listas .largo{width:auto;max-width:360px;margin:0;padding:0 24px 0 0}#levar .largo{margin-left:auto}#naolevar .largo{padding:0 0 0 30px}
+#horarios,[data-fale]{scroll-margin-top:64px}
 }
+@media(min-width:768px) and (min-height:820px){#naolevar .largo{position:sticky;top:96px}}
